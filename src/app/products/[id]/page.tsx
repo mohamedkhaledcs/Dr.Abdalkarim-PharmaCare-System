@@ -92,7 +92,7 @@ export default function ProductPage({ params }: ProductPageProps) {
   const isOutOfStock = stockKnown && product.stock === 0
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-12">
+    <div className="max-w-5xl mx-auto px-4 py-12 pb-28 md:pb-12">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-16">
         {/* Product Image Panel */}
         <div className="relative bg-gray-50/80 rounded-3xl p-8 flex items-center justify-center border border-gray-100 shadow-[inset_0_2px_20px_rgba(0,0,0,0.02)] min-h-[400px]">
@@ -249,6 +249,21 @@ export default function ProductPage({ params }: ProductPageProps) {
               )}
             </div>
           </div>
+        </div>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-100 bg-white/95 backdrop-blur px-4 py-3 md:hidden">
+        <div className="mx-auto flex max-w-md items-center gap-3">
+          <div>
+            <p className="text-[11px] text-gray-500">الإجمالي</p>
+            <p className="text-sm font-bold text-gray-900">{formatPrice(price * quantity)}</p>
+          </div>
+          <button
+            onClick={handleAddToCart}
+            className="flex-1 rounded-xl bg-primary py-3 text-sm font-bold text-white active:scale-[0.99]"
+          >
+            أضف للسلة
+          </button>
         </div>
       </div>
 
