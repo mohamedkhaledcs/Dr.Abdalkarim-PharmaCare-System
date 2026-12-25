@@ -9,6 +9,7 @@ import ProductCard from '@/components/product/ProductCard'
 import ProductCardSkeleton from '@/components/product/ProductCardSkeleton'
 import EmptyState from '@/components/ui/EmptyState'
 import { useCartStore } from '@/store/cartStore'
+import { itemCountLabel } from '@/lib/format'
 
 export default function SearchPage() {
   const [products, setProducts] = useState<Product[]>([])
