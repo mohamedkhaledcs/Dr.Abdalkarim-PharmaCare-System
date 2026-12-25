@@ -9,6 +9,7 @@ import { Product } from '@/types'
 import api from '@/services/api'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
+import { formatDateTime } from '@/lib/format'
 
 interface CartItem {
   product: Product
@@ -148,7 +149,7 @@ th,td{padding:4px 2px;border-bottom:1px solid #ddd;text-align:right}
 tfoot td{font-weight:bold;border:0;padding-top:8px}
 </style></head><body>
 <h1>صيدلية عبد الكريم</h1><h1 style="font-size:13px">${receiptTitle}</h1>
-<p class="meta">${new Date().toLocaleString('ar-EG')}</p>
+<p class="meta">${formatDateTime(new Date())}</p>
 <table><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
 <tbody>${rows}</tbody>
 <tfoot><tr><td colspan="3">الإجمالي</td><td>${getTotal().toFixed(2)} ج.م</td></tr></tfoot></table>
@@ -157,7 +158,10 @@ tfoot td{font-weight:bold;border:0;padding-top:8px}
 
     void fetch('/api/sales', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${useUserStore.getState().token ?? ''}`,
+      },
       body: JSON.stringify({
         total: getTotal(),
         kind: isReturn ? 'return' : 'sale',
