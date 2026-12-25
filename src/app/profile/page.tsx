@@ -7,9 +7,11 @@ import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import api from '@/services/api'
 import { isStaff, roleLabel } from '@/lib/roles'
+import { useUserReady } from '@/lib/useUserReady'
 
 export default function ProfilePage() {
   const { user, setUser, logout } = useUserStore()
+  const ready = useUserReady()
   const router = useRouter()
 
   const [activeTab, setActiveTab] = useState<'profile' | 'orders' | 'notifications'>('profile')
@@ -28,6 +30,7 @@ export default function ProfilePage() {
   })
 
   useEffect(() => {
+    if (!ready) return
     if (!user) {
       router.push('/login')
     } else {

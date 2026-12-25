@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { isFullAccess, isStaff, roleLabels } from '@/lib/roles'
+import { useUserReady } from '@/lib/useUserReady'
 import { Product, User, Order } from '@/types'
 import api from '@/services/api'
 import { useUserStore } from '@/store/userStore'
@@ -75,14 +76,16 @@ export default function DashboardPage() {
   })
   const [submitLoading, setSubmitLoading] = useState(false)
   const { user, logout } = useUserStore()
+  const ready = useUserReady()
   const canManageUsers = isFullAccess(user?.role)
   const router = useRouter()
 
   useEffect(() => {
+    if (!ready) return
     if (!user || !isStaff(user.role)) {
       router.push('/login')
     }
-  }, [user, router])
+  }, [ready, user, router])
 
   useEffect(() => {
     const loadData = async () => {

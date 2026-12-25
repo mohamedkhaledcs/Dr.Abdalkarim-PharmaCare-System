@@ -9,6 +9,7 @@ import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import api from '@/services/api'
 import PharmacyMark from '@/components/ui/PharmacyMark'
+import { useUserReady } from '@/lib/useUserReady'
 
 export default function LoginPage() {
   const [formData, setFormData] = useState({
@@ -20,11 +21,13 @@ export default function LoginPage() {
   const { setUser, user } = useUserStore()
   const router = useRouter()
 
+  const ready = useUserReady()
+
   useEffect(() => {
-    if (user) {
+    if (ready && user) {
       router.push('/')
     }
-  }, [user, router])
+  }, [ready, user, router])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

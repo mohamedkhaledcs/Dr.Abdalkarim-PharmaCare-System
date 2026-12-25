@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useUserStore } from '@/store/userStore'
 import { isStaff } from '@/lib/roles'
+import { useUserReady } from '@/lib/useUserReady'
 import { Product } from '@/types'
 import api from '@/services/api'
 import Button from '@/components/ui/Button'
@@ -17,6 +18,7 @@ interface CartItem {
 
 export default function CashierPage() {
   const { user } = useUserStore()
+  const ready = useUserReady()
   const router = useRouter()
   const [searchTerm, setSearchTerm] = useState('')
   const [products, setProducts] = useState<Product[]>([])
@@ -30,13 +32,14 @@ export default function CashierPage() {
   const [bindMessage, setBindMessage] = useState('')
 
   useEffect(() => {
+    if (!ready) return
     if (!user || !isStaff(user.role)) {
       router.push('/login')
     }
-  }, [user, router])
+  }, [ready, user, router])
 
   useEffect(() => {
-    if (!user || !isStaff(user.role)) return
+    if (!ready || !user || !isStaff(user.role)) return
     const loadProducts = async () => {
       try {
         const response = await api.get('/products')
@@ -46,7 +49,7 @@ export default function CashierPage() {
       }
     }
     loadProducts()
-  }, [user])
+  }, [ready, user])
 
   useEffect(() => {
     const term = searchTerm.trim()
