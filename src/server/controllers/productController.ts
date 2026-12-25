@@ -6,8 +6,9 @@ const productService = new ProductService()
 
 export async function getProducts(request: NextRequest) {
   try {
-    console.log('[ProductController] GET /api/products - Fetching all products')
-    const products = await productService.getAllProducts()
+    const limitParam = new URL(request.url).searchParams.get('limit')
+    const limit = limitParam ? Math.min(Math.max(Number(limitParam) || 0, 1), 5000) : undefined
+    const products = await productService.getAllProducts(limit)
 
     if (!products || products.length === 0) {
       console.warn('[ProductController] No products found in database')

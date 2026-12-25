@@ -20,7 +20,7 @@ const searchCache = new Map<string, Product[]>()
 export class JsonProductService implements IProductService {
   async getProducts(): Promise<Product[]> {
     try {
-      const response = await api.get('/products')
+      const response = await api.get('/products?limit=600')
       // Optional: Add data transformation here if API response differs from Product type
       return response.data || []
     } catch (error) {

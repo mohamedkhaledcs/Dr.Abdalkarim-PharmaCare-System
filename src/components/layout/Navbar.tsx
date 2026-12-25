@@ -55,7 +55,7 @@ export default function Navbar() {
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="w-8 h-8 text-primary"
+                className="w-9 h-9 text-primary"
               >
                 <path d="M4.8 11h14.4c0 3.5-3 6.3-7.2 6.3S4.8 14.5 4.8 11z" />
                 <path d="M12 17.3v2.2" />
