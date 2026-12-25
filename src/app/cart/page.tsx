@@ -8,6 +8,7 @@ import { useCartStore } from '@/store/cartStore'
 import { useUserStore } from '@/store/userStore'
 import { formatPrice } from '@/lib/format'
 import { categoryLabel } from '@/lib/categoryLabels'
+import { PHARMACY_WHATSAPP, hasPharmacyWhatsApp } from '@/lib/pharmacy'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import Card from '@/components/ui/Card'
@@ -15,7 +16,9 @@ import Card from '@/components/ui/Card'
 export default function CartPage() {
   const { items, removeItem, updateQuantity, getTotal, clearCart } = useCartStore()
   const { user } = useUserStore()
-  const [orderType, setOrderType] = useState<'whatsapp' | 'system'>('whatsapp')
+  const [orderType, setOrderType] = useState<'whatsapp' | 'system'>(
+    hasPharmacyWhatsApp ? 'whatsapp' : 'system'
+  )
   const [loading, setLoading] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState<'cod' | 'instapay' | 'card'>('cod')
   const [userInfo, setUserInfo] = useState({
@@ -74,7 +77,7 @@ export default function CartPage() {
     const message = `طلب جديد من صيدلية عبد الكريم\n\n*المنتجات:*\n${productList}\n\n*الإجمالي:* ${formatPrice(total)}\n\n*بيانات الطلب:*\nالاسم: ${userInfo.name}\nالهاتف: ${cleanedPhone}\nالعنوان: ${userInfo.address}`
 
     const encodedMessage = encodeURIComponent(message)
-    const whatsappUrl = `https://wa.me/201068186019?text=${encodedMessage}`
+    const whatsappUrl = `https://wa.me/${PHARMACY_WHATSAPP}?text=${encodedMessage}`
     window.open(whatsappUrl, '_blank')
   }
 
@@ -120,9 +123,13 @@ export default function CartPage() {
         router.push('/')
       }
     } catch (error) {
-      console.warn('[Cart] Error creating order, attempting WhatsApp instead:', error)
-      alert('حدث خطأ في النظام الداخلي. جاري تحويلك للواتساب')
-      generateWhatsAppMessage() // Fallback to WhatsApp if system order fails
+      console.warn('[Cart] Error creating order:', error)
+      if (hasPharmacyWhatsApp) {
+        alert('حدث خطأ في النظام. جاري تحويلك للواتساب')
+        generateWhatsAppMessage()
+      } else {
+        alert('تعذر إتمام الطلب الآن. حاول مرة أخرى بعد قليل.')
+      }
     } finally {
       setLoading(false)
     }
@@ -278,27 +285,29 @@ export default function CartPage() {
 
             <div className="mb-6 space-y-3">
               <h3 className="mb-3 text-sm font-bold text-gray-900">طريقة إتمام الطلب</h3>
-              <label
-                className={`block p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                  orderType === 'whatsapp'
-                    ? 'border-[#25D366] bg-[#25D366]/5'
-                    : 'border-gray-100 hover:border-gray-200'
-                }`}
-              >
-                <div className="flex items-center">
-                  <input
-                    type="radio"
-                    value="whatsapp"
-                    checked={orderType === 'whatsapp'}
-                    onChange={(e) => setOrderType(e.target.value as 'whatsapp')}
-                    className="w-4 h-4 text-[#25D366] border-gray-300 focus:ring-[#25D366]"
-                  />
-                  <div className="mr-3">
-                    <span className="font-bold text-gray-900 block">واتساب</span>
-                    <span className="text-[11px] text-gray-500">أسرع وأسهل</span>
+              {hasPharmacyWhatsApp && (
+                <label
+                  className={`block p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                    orderType === 'whatsapp'
+                      ? 'border-[#25D366] bg-[#25D366]/5'
+                      : 'border-gray-100 hover:border-gray-200'
+                  }`}
+                >
+                  <div className="flex items-center">
+                    <input
+                      type="radio"
+                      value="whatsapp"
+                      checked={orderType === 'whatsapp'}
+                      onChange={(e) => setOrderType(e.target.value as 'whatsapp')}
+                      className="w-4 h-4 text-[#25D366] border-gray-300 focus:ring-[#25D366]"
+                    />
+                    <div className="mr-3">
+                      <span className="font-bold text-gray-900 block">واتساب</span>
+                      <span className="text-[11px] text-gray-500">أسرع وأسهل</span>
+                    </div>
                   </div>
-                </div>
-              </label>
+                </label>
+              )}
 
               <label
                 className={`block p-4 rounded-xl border-2 cursor-pointer transition-all ${
