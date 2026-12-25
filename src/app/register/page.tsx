@@ -41,7 +41,11 @@ export default function RegisterPage() {
       const response = await api.post('/auth/register', { ...formData, phone: cleanedPhone })
       setUser(response.data.user, response.data.token)
 
-      if (response.data.user.role === 'admin') {
+      if (
+        response.data.user.role === 'admin' ||
+        response.data.user.role === 'developer' ||
+        response.data.user.role === 'super_admin'
+      ) {
         router.push('/dashboard')
       } else {
         router.push('/')

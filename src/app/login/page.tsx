@@ -35,7 +35,11 @@ export default function LoginPage() {
       const response = await api.post('/auth/login', formData)
       setUser(response.data.user, response.data.token)
 
-      if (response.data.user.role === 'admin') {
+      if (
+        response.data.user.role === 'admin' ||
+        response.data.user.role === 'developer' ||
+        response.data.user.role === 'super_admin'
+      ) {
         router.push('/dashboard')
       } else if (response.data.user.role === 'cashier') {
         router.push('/cashier')

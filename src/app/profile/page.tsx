@@ -6,6 +6,7 @@ import { useUserStore } from '@/store/userStore'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import api from '@/services/api'
+import { isStaff, roleLabel } from '@/lib/roles'
 
 export default function ProfilePage() {
   const { user, setUser, logout } = useUserStore()
@@ -157,11 +158,7 @@ export default function ProfilePage() {
             <h2 className="text-xl font-black text-gray-900 tracking-tight">{user.name}</h2>
             <p className="text-xs font-medium text-gray-400 mb-4">{user.email}</p>
             <span className="bg-gray-900 text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest shadow-sm">
-              {user.role === 'admin' || user.role === 'super_admin'
-                ? 'مدير النظام'
-                : user.role === 'cashier'
-                  ? 'كاشير'
-                  : 'مستخدم'}
+              {roleLabel(user.role)}
             </span>
           </Card>
 
@@ -210,7 +207,7 @@ export default function ProfilePage() {
                 الإشعارات
               </button>
 
-              {(user.role === 'admin' || user.role === 'super_admin') && (
+              {isStaff(user.role) && (
                 <button
                   onClick={() => router.push('/dashboard')}
                   className="flex items-center gap-3 w-full text-right px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-bold transition-colors mt-2 border-t border-gray-100 pt-5"

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { isFullAccess, isStaff, roleLabels } from '@/lib/roles'
 import { Product, User, Order } from '@/types'
 import api from '@/services/api'
 import { useUserStore } from '@/store/userStore'
@@ -74,10 +75,11 @@ export default function DashboardPage() {
   })
   const [submitLoading, setSubmitLoading] = useState(false)
   const { user, logout } = useUserStore()
+  const canManageUsers = isFullAccess(user?.role)
   const router = useRouter()
 
   useEffect(() => {
-    if (!user || (user.role !== 'admin' && user.role !== 'super_admin')) {
+    if (!user || !isStaff(user.role)) {
       router.push('/login')
     }
   }, [user, router])
@@ -612,14 +614,15 @@ export default function DashboardPage() {
         <div>
           {/* Sub Tabs for Users */}
           <div className="flex gap-2 mb-6">
-            <Button
+            {canManageUsers && (
+              <Button
               onClick={() => {
                 setActiveSubTab('list')
                 setEditingId(null)
               }}
-              variant={activeSubTab === 'list' ? 'primary' : 'secondary'}
-            >
-              عرض المستخدمين
+                variant={activeSubTab === 'list' ? 'primary' : 'secondary'}
+              >
+                عرض المستخدمين
             </Button>
             <Button
               onClick={() => {
@@ -629,8 +632,9 @@ export default function DashboardPage() {
               }}
               variant={activeSubTab === 'add' ? 'primary' : 'secondary'}
             >
-              إضافة مستخدم
-            </Button>
+                إضافة مستخدم
+              </Button>
+            )}
           </div>
 
           {activeSubTab === 'list' && (
@@ -642,13 +646,15 @@ export default function DashboardPage() {
                   <Card key={userData.id}>
                     <h3 className="font-bold">{userData.name}</h3>
                     <p className="text-sm">{userData.email}</p>
-                    <p className="text-sm">الدور: {userData.role}</p>
-                    <div className="mt-2 flex gap-2">
-                      <Button onClick={() => handleUserEdit(userData)}>تعديل</Button>
-                      <Button onClick={() => handleUserDelete(userData.id)} variant="danger">
-                        حذف
-                      </Button>
-                    </div>
+                    <p className="text-sm">الدور: {roleLabels[userData.role] ?? userData.role}</p>
+                    {canManageUsers && (
+                      <div className="mt-2 flex gap-2">
+                        <Button onClick={() => handleUserEdit(userData)}>تعديل</Button>
+                        <Button onClick={() => handleUserDelete(userData.id)} variant="danger">
+                          حذف
+                        </Button>
+                      </div>
+                    )}
                   </Card>
                 ))
               )}
@@ -688,10 +694,11 @@ export default function DashboardPage() {
                     }
                     className="w-full px-3 py-2 border border-gray-300 rounded-md"
                   >
-                    <option value="user">مستخدم</option>
-                    <option value="cashier">كاشير</option>
-                    <option value="admin">مدير</option>
-                    <option value="super_admin">مدير عام</option>
+                    <option value="user">{roleLabels.user}</option>
+                    <option value="cashier">{roleLabels.cashier}</option>
+                    <option value="admin">{roleLabels.admin}</option>
+                    <option value="super_admin">{roleLabels.super_admin}</option>
+                    <option value="developer">{roleLabels.developer}</option>
                   </select>
                 </div>
                 <div className="md:col-span-2 flex gap-2">

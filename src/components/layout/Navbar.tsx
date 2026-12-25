@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react'
 import { useCartStore } from '@/store/cartStore'
 import { useUserStore } from '@/store/userStore'
 import { formatPrice } from '@/lib/format'
+import { isStaff, roleLabel } from '@/lib/roles'
 import PharmacyMark from '@/components/ui/PharmacyMark'
 import { categoryList } from '@/lib/categoryLabels'
 
@@ -162,15 +163,11 @@ export default function Navbar() {
                 <div className="text-right">
                   <p className="text-sm font-bold text-gray-900 leading-none mb-1">{user.name}</p>
                   <p className="text-[11px] font-semibold text-primary bg-primary/10 inline-block px-2 py-0.5 rounded-full">
-                    {user.role === 'admin' || user.role === 'super_admin'
-                      ? 'مدير النظام'
-                      : user.role === 'cashier'
-                        ? 'كاشير'
-                        : 'مستخدم'}
+                    {roleLabel(user.role)}
                   </p>
                 </div>
                 <div className="flex gap-2 mr-2">
-                  {(user.role === 'admin' || user.role === 'super_admin') && (
+                  {isStaff(user.role) && (
                     <Link
                       href="/dashboard"
                       className="p-2 rounded-xl text-primary font-bold hover:bg-primary/10 transition-colors"
@@ -340,7 +337,7 @@ export default function Navbar() {
 
               {user ? (
                 <>
-                  {(user.role === 'admin' || user.role === 'super_admin') && (
+                  {isStaff(user.role) && (
                     <Link
                       href="/dashboard"
                       className="flex items-center px-4 py-3 rounded-xl text-primary font-bold hover:bg-primary/5"

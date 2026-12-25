@@ -104,7 +104,9 @@ export class UserRepository {
     return true
   }
 
-  async findByRole(role: 'admin' | 'super_admin' | 'cashier' | 'user'): Promise<User[]> {
+  async findByRole(
+    role: 'admin' | 'super_admin' | 'developer' | 'cashier' | 'user'
+  ): Promise<User[]> {
     const { data, error } = await supabaseAdmin.from(TABLE).select('*').eq('role', role)
     if (error) return []
     return (data ?? []).map(mapRow)

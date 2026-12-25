@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { UserService } from '../services/userService'
-import { roleMiddleware } from '../middlewares/auth'
+import { fullAccessMiddleware, roleMiddleware } from '../middlewares/auth'
 
 const userService = new UserService()
 
@@ -45,7 +45,7 @@ export async function getUser(request: NextRequest, { params }: { params: { id: 
 }
 
 export async function createUser(request: NextRequest) {
-  const auth = await roleMiddleware('admin')(request)
+  const auth = await fullAccessMiddleware(request)
   if (auth instanceof NextResponse) return auth
 
   try {
@@ -66,7 +66,7 @@ export async function createUser(request: NextRequest) {
 }
 
 export async function updateUser(request: NextRequest) {
-  const auth = await roleMiddleware('admin')(request)
+  const auth = await fullAccessMiddleware(request)
   if (auth instanceof NextResponse) return auth
 
   try {
@@ -92,7 +92,7 @@ export async function updateUser(request: NextRequest) {
 }
 
 export async function deleteUser(request: NextRequest) {
-  const auth = await roleMiddleware('admin')(request)
+  const auth = await fullAccessMiddleware(request)
   if (auth instanceof NextResponse) return auth
 
   try {
