@@ -21,7 +21,7 @@ export default function ProductPage({ params }: ProductPageProps) {
   const [quantity, setQuantity] = useState(1)
   const [related, setRelated] = useState<Product[]>([])
 
-  const { addItem, items: cartItems } = useCartStore()
+  const { addItem } = useCartStore()
   const router = useRouter()
 
   useEffect(() => {
@@ -255,9 +255,7 @@ export default function ProductPage({ params }: ProductPageProps) {
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-100 bg-white/95 backdrop-blur px-4 py-3 md:hidden">
         <div className="mx-auto flex max-w-md items-center gap-3">
           <div>
-            <p className="text-[11px] text-gray-500">
-              {cartItems.length ? 'الإجمالي' : 'سعر القطعة'}
-            </p>
+            <p className="text-[11px] text-gray-500">{quantity > 1 ? 'الإجمالي' : 'سعر القطعة'}</p>
             <p className="text-sm font-bold text-gray-900">{formatPrice(price * quantity)}</p>
           </div>
           <button
