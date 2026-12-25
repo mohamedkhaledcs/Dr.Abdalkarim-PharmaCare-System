@@ -82,6 +82,14 @@ export default function ProductCard({ product, searchQuery, onAddToCart }: Produ
               </p>
             </div>
 
+            {product.strips_per_box > 1 && (
+              <p className="text-[11px] text-gray-500 mt-1">
+                سعر الشريط:{' '}
+                <span className="font-medium text-gray-800">{product.price_strip} ج.م</span>
+                <span className="text-gray-400"> ({product.strips_per_box} شرائط في العلبة)</span>
+              </p>
+            )}
+
             {product.stock > 0 && (
               <p className="text-[11px] text-gray-400 mt-1">
                 المخزون المتوفر:{' '}

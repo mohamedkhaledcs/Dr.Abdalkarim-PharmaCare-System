@@ -119,12 +119,24 @@ export default function ProductPage({ params }: ProductPageProps) {
           </h1>
 
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 mb-8">
-            <div className="flex items-end justify-between mb-8 pb-6 border-b border-gray-100">
-              <span className="text-sm text-gray-500 font-medium">سعر المنتج</span>
+            <div className="flex items-end justify-between mb-4 pb-4 border-b border-gray-100">
+              <span className="text-sm text-gray-500 font-medium">سعر العلبة</span>
               <span className="text-3xl font-extrabold text-gray-900">
                 {price} <span className="text-sm font-medium text-gray-500">ج.م</span>
               </span>
             </div>
+
+            {product.strips_per_box > 1 && (
+              <div className="flex items-center justify-between mb-6 pb-6 border-b border-gray-100">
+                <span className="text-sm text-gray-500 font-medium">سعر الشريط</span>
+                <span className="text-lg font-bold text-gray-800">
+                  {product.price_strip}{' '}
+                  <span className="text-sm font-medium text-gray-500">
+                    ج.م ({product.strips_per_box} شرائط في العلبة)
+                  </span>
+                </span>
+              </div>
+            )}
 
             <div className="flex items-center gap-4 mb-6">
               <label className="text-sm font-medium text-gray-700 w-16">الكمية:</label>
