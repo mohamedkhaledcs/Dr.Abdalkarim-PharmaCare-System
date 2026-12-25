@@ -63,7 +63,7 @@ export async function getUserOrders(request: NextRequest) {
   if (auth instanceof NextResponse) return auth
 
   try {
-    if (auth.role === 'admin' || auth.role === 'super_admin') {
+    if (auth.role === 'admin' || auth.role === 'super_admin' || auth.role === 'developer') {
       console.log('[OrderController] GET /api/orders - Getting ALL orders for admin')
       const orders = await orderService.getAllOrders()
       return NextResponse.json(orders)

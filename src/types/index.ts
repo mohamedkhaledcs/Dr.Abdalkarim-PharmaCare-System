@@ -4,7 +4,7 @@ export interface User {
   email: string
   phone?: string
   password?: string
-  role: 'admin' | 'super_admin' | 'cashier' | 'user'
+  role: 'admin' | 'super_admin' | 'developer' | 'cashier' | 'user'
   created_at: string
 }
 

@@ -22,11 +22,24 @@ export function roleMiddleware(requiredRole: string) {
     const payload = await authMiddleware(request)
     if (payload instanceof NextResponse) return payload
 
-    const isSuper = payload.role === 'super_admin'
-    if (payload.role !== requiredRole && payload.role !== 'admin' && !isSuper) {
+    const privileged = payload.role === 'super_admin' || payload.role === 'developer'
+    if (payload.role !== requiredRole && payload.role !== 'admin' && !privileged) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
     return payload
   }
+}
+
+// Account management (creating, promoting, deleting staff) belongs to the two
+// full-access roles only: the platform owner and the developer.
+export async function fullAccessMiddleware(request: NextRequest) {
+  const payload = await authMiddleware(request)
+  if (payload instanceof NextResponse) return payload
+
+  if (payload.role !== 'super_admin' && payload.role !== 'developer') {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  }
+
+  return payload
 }
