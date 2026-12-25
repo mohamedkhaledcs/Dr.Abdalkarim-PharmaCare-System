@@ -149,7 +149,7 @@ export default function CashierPage() {
 
     const render = (invoiceNumber: string) => {
       const numberLine = invoiceNumber
-        ? `<p class="meta">رقم الفاتورة: <span dir="ltr">${invoiceNumber}</span></p>`
+        ? `<p class="number">رقم الفاتورة: <span dir="ltr">${invoiceNumber}</span></p>`
         : ''
       const html = `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>فاتورة</title>
 <style>
@@ -159,6 +159,7 @@ p.meta{font-size:11px;text-align:center;color:#555;margin:0 0 12px}
 table{width:100%;border-collapse:collapse;font-size:11px}
 th,td{padding:4px 2px;border-bottom:1px solid #ddd;text-align:right}
 p.total{font-size:13px;font-weight:bold;text-align:right;margin:8px 0 0;white-space:nowrap}
+p.number{font-size:12px;font-weight:bold;text-align:center;color:#000;margin:0 0 8px}
 </style></head><body>
 <h1>صيدلية عبد الكريم</h1><h1 style="font-size:13px">${receiptTitle}</h1>
 <p class="meta">${formatDateTime(printedAt)}</p>
