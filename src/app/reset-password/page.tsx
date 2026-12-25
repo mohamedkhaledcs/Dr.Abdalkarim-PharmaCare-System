@@ -105,7 +105,7 @@ export default function ResetPasswordPage() {
         <div className="w-full max-w-md relative z-10 animate-fade-in-up">
           <div className="mb-10 text-center lg:text-right">
             <h1 className="text-3xl font-black text-gray-900 mb-3 tracking-tight">
-              كلمة مرور جديدة 🔒
+              كلمة مرور جديدة
             </h1>
             <p className="text-gray-500 font-medium">
               أدخل كود الاستعادة (التوكن) وكلمة مرورك الجديدة لتفعيلها.

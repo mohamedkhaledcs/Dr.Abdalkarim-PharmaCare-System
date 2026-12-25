@@ -382,7 +382,7 @@ export default function DashboardPage() {
                                     className="w-full h-full object-contain p-1"
                                   />
                                 ) : (
-                                  <span className="text-xl">💊</span>
+                                  
                                 )}
                               </div>
                               <div>

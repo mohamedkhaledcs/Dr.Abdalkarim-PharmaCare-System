@@ -53,59 +53,34 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50/80 p-4 sm:p-8 font-cairo">
       <div className="max-w-5xl w-full bg-white rounded-[2rem] shadow-[0_8px_40px_rgba(0,0,0,0.06)] overflow-hidden flex flex-col md:flex-row min-h-[650px] border border-gray-100 relative">
-        {/* Decorative Brand Panel */}
-        <div className="md:w-5/12 bg-green-700 p-12 text-white flex-col justify-between relative overflow-hidden hidden md:flex">
-          <div className="absolute top-0 right-0 -mr-16 -mt-16 w-80 h-80 rounded-full bg-white/10 blur-3xl"></div>
-          <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-80 h-80 rounded-full bg-black/20 blur-3xl"></div>
+        {/* Brand Panel */}
+        <div className="md:w-5/12 bg-green-700 p-10 text-white hidden md:flex flex-col">
+          <Link href="/" className="inline-flex items-center gap-3">
+            <span className="bg-white p-2 rounded-xl">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="w-7 h-7 text-green-700"
+              >
+                <path d="M7 11c0 2.2 2 4 5 4s5-1.8 5-4" />
+                <path d="M12 15v6" />
+                <path d="M9 21h6" />
+                <path d="M12 2v9" />
+                <path d="M9 5c0-1.7 1.3-3 3-3s3 1.3 3 3-1.3 3-3 3-3 1.3-3 3 1.3 3 3 3" />
+              </svg>
+            </span>
+            <span className="text-lg font-bold">صيدلية عبد الكريم</span>
+          </Link>
 
-          <div className="relative z-10 flex flex-col h-full">
-            <div>
-              <Link href="/">
-                <div className="bg-white/20 backdrop-blur-md p-3 rounded-2xl inline-block mb-8 border border-white/20 shadow-xl cursor-pointer hover:bg-white/30 transition-colors">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="w-10 h-10 text-white drop-shadow-md"
-                  >
-                    {/* Bowl of Hygieia - True Pharmacy Logo */}
-                    <path d="M7 11c0 2.2 2 4 5 4s5-1.8 5-4" />
-                    <path d="M12 15v6" />
-                    <path d="M9 21h6" />
-                    <path d="M12 2v9" />
-                    <path d="M9 5c0-1.7 1.3-3 3-3s3 1.3 3 3-1.3 3-3 3-3 1.3-3 3 1.3 3 3 3" />
-                  </svg>
-                </div>
-              </Link>
-              <h2 className="text-4xl font-black mb-4 leading-tight text-white drop-shadow-sm">
-                صيدلية
-                <br />
-                عبد الكريم
-              </h2>
-              <p className="text-white/90 font-medium text-lg leading-relaxed">
-                صحتك تهمنا، نوفر لك كل ما تحتاجه من أدوية ومستحضرات تجميل بسهولة وأمان.
-              </p>
-            </div>
-
-            <div className="mt-auto">
-              <div className="flex items-center gap-4 bg-black/20 backdrop-blur-md border border-white/10 p-4 rounded-2xl">
-                <div className="flex -space-x-3 space-x-reverse">
-                  <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-xs font-black text-green-700 border-2 border-green-600 shadow-sm">
-                    +5k
-                  </div>
-                  <div className="w-10 h-10 rounded-full bg-green-200 border-2 border-green-600 shadow-sm"></div>
-                  <div className="w-10 h-10 rounded-full bg-green-100 border-2 border-green-600 shadow-sm"></div>
-                </div>
-                <p className="text-xs font-bold text-white/90 leading-tight">
-                  يثق بنا آلاف العملاء
-                  <br />
-                  <span className="font-normal text-white/70">انضم إليهم الآن!</span>
-                </p>
-              </div>
-            </div>
+          <div className="mt-auto">
+            <h2 className="text-3xl font-black leading-tight mb-4">صيدلية عبد الكريم</h2>
+            <p className="text-white/85 text-base leading-relaxed">
+              صحتك تهمنا، نوفر لك كل ما تحتاجه من أدوية ومستحضرات بسهولة وأمان.
+            </p>
           </div>
         </div>
 
@@ -133,7 +108,7 @@ export default function LoginPage() {
           </div>
 
           <div className="mb-10">
-            <h1 className="text-3xl font-extrabold text-gray-900 mb-2">تسجيل الدخول 👋</h1>
+            <h1 className="text-3xl font-extrabold text-gray-900 mb-2">تسجيل الدخول</h1>
             <p className="text-gray-500 font-medium">الرجاء إدخال بياناتك للمتابعة للحساب.</p>
           </div>
 

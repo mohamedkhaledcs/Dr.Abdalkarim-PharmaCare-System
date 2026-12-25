@@ -189,7 +189,7 @@ export default function ProductPage({ params }: ProductPageProps) {
                 disabled={isOutOfStock}
                 className={`px-8 transition-all ${isOutOfStock ? 'opacity-50 cursor-not-allowed bg-gray-300' : 'hover:scale-105 active:scale-95 shadow-md hover:shadow-lg'}`}
               >
-                {isOutOfStock ? 'نفذ من المخزون' : '🛒 أضف للسلة'}
+                {isOutOfStock ? 'نفذ من المخزون' : 'أضف للسلة'}
               </Button>
             </div>
           </div>
@@ -209,7 +209,7 @@ export default function ProductPage({ params }: ProductPageProps) {
               {product.usage && (
                 <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-50">
                   <h3 className="text-[13px] font-bold text-blue-900 mb-1 flex items-center gap-2">
-                    <span className="text-blue-500">ℹ️</span> الاستخدام
+                    الاستخدام
                   </h3>
                   <p className="text-xs text-blue-800 leading-relaxed">{product.usage}</p>
                 </div>
@@ -218,7 +218,7 @@ export default function ProductPage({ params }: ProductPageProps) {
               {product.dosage && (
                 <div className="bg-green-50/50 p-4 rounded-xl border border-green-50">
                   <h3 className="text-[13px] font-bold text-green-900 mb-1 flex items-center gap-2">
-                    <span className="text-green-500">💊</span> الجرعة
+                    الجرعة
                   </h3>
                   <p className="text-xs text-green-800 leading-relaxed">{product.dosage}</p>
                 </div>
@@ -227,7 +227,7 @@ export default function ProductPage({ params }: ProductPageProps) {
               {product.warnings && (
                 <div className="bg-orange-50/50 p-4 rounded-xl border border-orange-50">
                   <h3 className="text-[13px] font-bold text-orange-900 mb-1 flex items-center gap-2">
-                    <span className="text-orange-500">⚠️</span> تحذيرات
+                    تحذيرات
                   </h3>
                   <p className="text-xs text-orange-800 leading-relaxed">{product.warnings}</p>
                 </div>
@@ -236,7 +236,7 @@ export default function ProductPage({ params }: ProductPageProps) {
               {product.side_effects && (
                 <div className="bg-red-50/50 p-4 rounded-xl border border-red-50">
                   <h3 className="text-[13px] font-bold text-red-900 mb-1 flex items-center gap-2">
-                    <span className="text-red-500">⚡</span> أعراض جانبية
+                    أعراض جانبية
                   </h3>
                   <p className="text-xs text-red-800 leading-relaxed">{product.side_effects}</p>
                 </div>
