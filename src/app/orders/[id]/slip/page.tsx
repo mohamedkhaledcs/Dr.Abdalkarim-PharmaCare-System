@@ -21,7 +21,14 @@ interface SlipOrder {
   address?: string
   payment_method?: string
   total_amount?: number
+  status?: string
   items?: SlipItem[]
+}
+
+const statusLabels: Record<string, string> = {
+  pending: 'قيد التنفيذ',
+  confirmed: 'تم تأكيد الطلب',
+  delivered: 'تم التسليم',
 }
 
 const paymentLabels: Record<string, string> = {
@@ -106,6 +113,7 @@ export default function OrderSlipPage() {
         {order.phone && <p>الهاتف: {order.phone}</p>}
         {order.address && <p>العنوان: {order.address}</p>}
         <p>طريقة الدفع: {paymentLabels[order.payment_method || 'cod'] || 'الدفع عند الاستلام'}</p>
+        {order.status && <p>حالة الطلب: {statusLabels[order.status] || statusLabels.pending}</p>}
       </div>
 
       <table className="w-full text-sm my-4">
