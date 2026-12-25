@@ -32,6 +32,9 @@ export interface Order {
   user_id?: string
   status: 'pending' | 'confirmed' | 'delivered'
   type: 'whatsapp' | 'system'
+  payment_method?: 'cod' | 'instapay' | 'card'
+  address?: string
+  phone?: string
   created_at: string
   items?: OrderItem[]
 }
