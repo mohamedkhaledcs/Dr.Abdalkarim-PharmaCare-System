@@ -23,8 +23,8 @@ export default function CategoryFilter() {
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-bold text-gray-900">تسوق حسب الفئة</h2>
         {selectedCategory && (
-          <button 
-            onClick={() => setSelectedCategory('')} 
+          <button
+            onClick={() => setSelectedCategory('')}
             className="text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors"
           >
             عرض الكل
@@ -35,8 +35,8 @@ export default function CategoryFilter() {
         <button
           onClick={() => setSelectedCategory('')}
           className={`snap-start whitespace-nowrap rounded-xl border px-5 py-2.5 text-sm font-medium transition-all ${
-            !selectedCategory 
-              ? 'border-primary bg-primary text-white shadow-md' 
+            !selectedCategory
+              ? 'border-primary bg-primary text-white shadow-md'
               : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
           }`}
         >
@@ -47,8 +47,8 @@ export default function CategoryFilter() {
             key={cat.key}
             onClick={() => setSelectedCategory(cat.key)}
             className={`snap-start whitespace-nowrap rounded-xl border px-5 py-2.5 text-sm font-medium transition-all ${
-              selectedCategory === cat.key 
-                ? 'border-primary bg-primary text-white shadow-md' 
+              selectedCategory === cat.key
+                ? 'border-primary bg-primary text-white shadow-md'
                 : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:bg-gray-50'
             }`}
           >

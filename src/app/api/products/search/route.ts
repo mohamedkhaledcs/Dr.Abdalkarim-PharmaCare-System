@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
 
     console.log(`[SearchAPI] Searching for: ${q}`)
     const results = await productService.searchProducts(q)
-    
+
     console.log(`[SearchAPI] Found ${results.length} results`)
     return NextResponse.json(results)
   } catch (error) {

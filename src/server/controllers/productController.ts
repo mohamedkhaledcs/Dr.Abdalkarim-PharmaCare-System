@@ -8,15 +8,18 @@ export async function getProducts(request: NextRequest) {
   try {
     console.log('[ProductController] GET /api/products - Fetching all products')
     const products = await productService.getAllProducts()
-    
+
     if (!products || products.length === 0) {
       console.warn('[ProductController] No products found in database')
     }
-    
+
     return NextResponse.json(products)
   } catch (error) {
     console.error('[ProductController] Error fetching products:', error)
-    return NextResponse.json({ error: 'Internal server error', details: String(error) }, { status: 500 })
+    return NextResponse.json(
+      { error: 'Internal server error', details: String(error) },
+      { status: 500 }
+    )
   }
 }
 
@@ -43,7 +46,7 @@ export async function createProduct(request: NextRequest) {
     console.log('[ProductController] POST /api/products - Creating new product')
     const body = await request.json()
     console.log('[ProductController] Request body:', body)
-    
+
     const product = await productService.createProduct(body)
     if (!product) {
       console.error('[ProductController] Failed to create product')
@@ -52,7 +55,10 @@ export async function createProduct(request: NextRequest) {
     return NextResponse.json(product, { status: 201 })
   } catch (error) {
     console.error('[ProductController] Error creating product:', error)
-    return NextResponse.json({ error: 'Internal server error', details: String(error) }, { status: 500 })
+    return NextResponse.json(
+      { error: 'Internal server error', details: String(error) },
+      { status: 500 }
+    )
   }
 }
 

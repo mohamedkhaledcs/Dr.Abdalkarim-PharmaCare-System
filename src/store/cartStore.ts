@@ -22,7 +22,7 @@ export const useCartStore = create<CartState>()(
       items: [],
       addItem: (product, quantity = 1) => {
         const items = [...get().items]
-        const existingInfo = items.findIndex(item => item.product.id === product.id)
+        const existingInfo = items.findIndex((item) => item.product.id === product.id)
         if (existingInfo !== -1) {
           items[existingInfo].quantity += quantity
           set({ items })
@@ -31,11 +31,11 @@ export const useCartStore = create<CartState>()(
         }
       },
       removeItem: (productId) => {
-        set({ items: get().items.filter(item => item.product.id !== productId) })
+        set({ items: get().items.filter((item) => item.product.id !== productId) })
       },
       updateQuantity: (productId, quantity) => {
         const items = [...get().items]
-        const itemIndex = items.findIndex(item => item.product.id === productId)
+        const itemIndex = items.findIndex((item) => item.product.id === productId)
         if (itemIndex !== -1) {
           items[itemIndex].quantity = quantity
           set({ items })

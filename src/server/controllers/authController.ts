@@ -12,10 +12,7 @@ export async function register(request: NextRequest) {
     // Validate required fields
     if (!name || !email || !password) {
       console.warn('[AuthController] Missing required fields')
-      return NextResponse.json(
-        { error: 'الرجاء ملء جميع الحقول المطلوبة' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'الرجاء ملء جميع الحقول المطلوبة' }, { status: 400 })
     }
 
     // Validate password length
@@ -30,10 +27,7 @@ export async function register(request: NextRequest) {
     // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     if (!emailRegex.test(email)) {
-      return NextResponse.json(
-        { error: 'البريد الإلكتروني غير صحيح' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'البريد الإلكتروني غير صحيح' }, { status: 400 })
     }
 
     // Determine role based on admin code
@@ -45,10 +39,7 @@ export async function register(request: NextRequest) {
       console.log(`[AuthController] Admin registration confirmed for: ${email}`)
     } else if (adminCode) {
       console.warn(`[AuthController] Invalid admin code provided for: ${email}`)
-      return NextResponse.json(
-        { error: 'كود المسؤول غير صحيح' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'كود المسؤول غير صحيح' }, { status: 400 })
     }
 
     const result = await authService.register({
@@ -75,10 +66,7 @@ export async function register(request: NextRequest) {
     })
   } catch (error) {
     console.error('[AuthController] Error during registration:', error)
-    return NextResponse.json(
-      { error: 'خطأ في الخادم' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'خطأ في الخادم' }, { status: 500 })
   }
 }
 
@@ -89,20 +77,14 @@ export async function login(request: NextRequest) {
     console.log(`[AuthController] Login attempt: ${email}`)
 
     if (!email || !password) {
-      return NextResponse.json(
-        { error: 'يجب ملء البريد الإلكتروني وكلمة المرور' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'يجب ملء البريد الإلكتروني وكلمة المرور' }, { status: 400 })
     }
 
     const result = await authService.login(email, password)
-    
+
     if (!result) {
       console.warn(`[AuthController] Login failed: ${email}`)
-      return NextResponse.json(
-        { error: 'بيانات الدخول غير صحيحة' },
-        { status: 401 }
-      )
+      return NextResponse.json({ error: 'بيانات الدخول غير صحيحة' }, { status: 401 })
     }
 
     console.log(`[AuthController] Login successful: ${email} (${result.user.role})`)
@@ -113,9 +95,6 @@ export async function login(request: NextRequest) {
     })
   } catch (error) {
     console.error('[AuthController] Error during login:', error)
-    return NextResponse.json(
-      { error: 'خطأ في الخادم' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'خطأ في الخادم' }, { status: 500 })
   }
 }

@@ -28,15 +28,18 @@ export default function ProductGrid() {
 
   const hasMore = paginatedProducts.length < filteredProducts.length
 
-  const handleAddToCart = useCallback((product: Product) => {
-    addItem(product, 1, 'box')
-  }, [addItem])
+  const handleAddToCart = useCallback(
+    (product: Product) => {
+      addItem(product, 1, 'box')
+    },
+    [addItem]
+  )
 
   const clearFilters = () => {
     if (searchQuery) {
-      // Find the input element and dispatch an event if tracking through DOM, 
+      // Find the input element and dispatch an event if tracking through DOM,
       // but here we just update store so UI will naturally sync if wired two-way.
-      // Easiest is to force via store. (Note: input field localSearch will get out of sync 
+      // Easiest is to force via store. (Note: input field localSearch will get out of sync
       // unless we emit an event or wire it differently, but for now this resets State!)
       setSearchQuery('')
     }
@@ -61,23 +64,25 @@ export default function ProductGrid() {
       <div className="relative min-h-[400px]">
         <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
           {loading ? (
-            Array.from({ length: 10 }).map((_, i) => <ProductCardSkeleton key={`products-skeleton-${i}`} />)
+            Array.from({ length: 10 }).map((_, i) => (
+              <ProductCardSkeleton key={`products-skeleton-${i}`} />
+            ))
           ) : filteredProducts.length === 0 ? (
             <div className="col-span-full">
-              <EmptyState 
+              <EmptyState
                 title="لا توجد نتائج مطابقة"
                 description="جرب البحث بكلمات مختلفة أو إزالة الفلاتر."
-                actionLabel={(searchQuery || selectedCategory) ? "إعادة ضبط الفلاتر" : undefined}
+                actionLabel={searchQuery || selectedCategory ? 'إعادة ضبط الفلاتر' : undefined}
                 onAction={clearFilters}
               />
             </div>
           ) : (
             paginatedProducts.map((product) => (
-              <ProductCard 
-                key={product.id} 
-                product={product} 
-                searchQuery={searchQuery} 
-                onAddToCart={handleAddToCart} 
+              <ProductCard
+                key={product.id}
+                product={product}
+                searchQuery={searchQuery}
+                onAddToCart={handleAddToCart}
               />
             ))
           )}
@@ -86,7 +91,7 @@ export default function ProductGrid() {
         {hasMore && !loading && (
           <div className="mt-12 flex justify-center">
             <button
-              onClick={() => setCurrentPage(prev => prev + 1)}
+              onClick={() => setCurrentPage((prev) => prev + 1)}
               className="px-8 py-3 bg-white border-2 border-gray-200 text-gray-700 font-semibold rounded-xl hover:border-primary hover:text-primary transition-colors focus:ring-4 focus:ring-primary/10 cursor-pointer"
             >
               عرض المزيد من المنتجات ({filteredProducts.length - paginatedProducts.length} متبقي)

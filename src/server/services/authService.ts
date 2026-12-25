@@ -7,12 +7,12 @@ const userRepository = new UserRepository()
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-this'
 
 export class AuthService {
-  async register(userData: { 
+  async register(userData: {
     name: string
     email: string
     phone?: string
     password: string
-    role?: 'admin' | 'cashier' | 'user' 
+    role?: 'admin' | 'cashier' | 'user'
   }): Promise<{ user: Omit<User, 'password'>; token: string } | null> {
     try {
       console.log(`[AuthService] Registering user: ${userData.email}`)
@@ -36,11 +36,9 @@ export class AuthService {
         return null
       }
 
-      const token = jwt.sign(
-        { id: user.id, email: user.email, role: user.role },
-        JWT_SECRET,
-        { expiresIn: '7d' }
-      )
+      const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, {
+        expiresIn: '7d',
+      })
 
       console.log(`[AuthService] User registered successfully: ${user.email}`)
       return {
@@ -69,11 +67,9 @@ export class AuthService {
 
       // TEST ACCOUNT BYPASS
       if (email === 'admin@admin.com' && password === 'admin1234Testa@') {
-        const token = jwt.sign(
-          { id: 'admin-12345', email, role: 'admin' },
-          JWT_SECRET,
-          { expiresIn: '7d' }
-        )
+        const token = jwt.sign({ id: 'admin-12345', email, role: 'admin' }, JWT_SECRET, {
+          expiresIn: '7d',
+        })
         return {
           user: {
             id: 'admin-12345',
@@ -99,11 +95,9 @@ export class AuthService {
         return null
       }
 
-      const token = jwt.sign(
-        { id: user.id, email: user.email, role: user.role },
-        JWT_SECRET,
-        { expiresIn: '7d' }
-      )
+      const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, {
+        expiresIn: '7d',
+      })
 
       console.log(`[AuthService] Login successful: ${email}`)
       return {

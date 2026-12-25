@@ -85,7 +85,7 @@ class IndexedDBService {
     if (!this.db) await this.init()
     const transaction = this.db!.transaction(['products'], 'readwrite')
     const store = transaction.objectStore('products')
-    
+
     for (const product of products) {
       await new Promise((resolve, reject) => {
         const request = store.put(product)

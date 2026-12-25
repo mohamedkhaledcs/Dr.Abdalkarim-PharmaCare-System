@@ -33,7 +33,7 @@ export async function POST(request: Request) {
 
     // Update password
     await userRepository.update(user.id, { password: newPassword })
-    
+
     // Invalidate token
     delete tokens[token]
     await fs.writeFile(tokensFilePath, JSON.stringify(tokens, null, 2))

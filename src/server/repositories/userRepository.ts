@@ -29,20 +29,22 @@ export class UserRepository {
 
   async findByEmail(email: string): Promise<(User & { password: string }) | null> {
     const db = await readUsersFromFile()
-    const user = db.users.find(u => u.email === email)
+    const user = db.users.find((u) => u.email === email)
     if (!user || (!user.password && user.password !== '')) return null
     return user as User & { password: string }
   }
 
   async findById(id: string): Promise<User | null> {
     const db = await readUsersFromFile()
-    const user = db.users.find(u => u.id === id)
+    const user = db.users.find((u) => u.id === id)
     if (!user) return null
     const { password, ...rest } = user
     return rest
   }
 
-  async create(user: Omit<User, 'id' | 'created_at'> & { password: string }): Promise<(User & { password: string }) | null> {
+  async create(
+    user: Omit<User, 'id' | 'created_at'> & { password: string }
+  ): Promise<(User & { password: string }) | null> {
     try {
       const db = await readUsersFromFile()
       const newUser: UserWithPassword = {
@@ -53,17 +55,19 @@ export class UserRepository {
       db.users.unshift(newUser)
       await writeUsersToFile(db)
       return newUser as User & { password: string }
-    } catch (e) { return null }
+    } catch (e) {
+      return null
+    }
   }
 
   async update(id: string, updates: Partial<User>): Promise<User | null> {
     const db = await readUsersFromFile()
-    const index = db.users.findIndex(u => u.id === id)
+    const index = db.users.findIndex((u) => u.id === id)
     if (index === -1) return null
-    
+
     db.users[index] = { ...db.users[index], ...updates }
     await writeUsersToFile(db)
-    
+
     const { password, ...rest } = db.users[index]
     return rest
   }
@@ -71,8 +75,8 @@ export class UserRepository {
   async delete(id: string): Promise<boolean> {
     const db = await readUsersFromFile()
     const initialLength = db.users.length
-    db.users = db.users.filter(u => u.id !== id)
-    
+    db.users = db.users.filter((u) => u.id !== id)
+
     if (db.users.length < initialLength) {
       await writeUsersToFile(db)
       return true
@@ -82,7 +86,7 @@ export class UserRepository {
 
   async findByRole(role: 'admin' | 'cashier' | 'user'): Promise<User[]> {
     const db = await readUsersFromFile()
-    const users = db.users.filter(u => u.role === role)
+    const users = db.users.filter((u) => u.role === role)
     return users.map(({ password, ...rest }) => rest)
   }
 }
