@@ -21,7 +21,7 @@ export default function CashierPage() {
   const ready = useUserReady()
   const router = useRouter()
   const [searchTerm, setSearchTerm] = useState('')
-  const [products, setProducts] = useState<Product[]>([])
+  const [bindCandidates, setBindCandidates] = useState<Product[]>([])
   const [suggestions, setSuggestions] = useState<Product[]>([])
   const [cart, setCart] = useState<CartItem[]>([])
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
@@ -38,19 +38,8 @@ export default function CashierPage() {
     }
   }, [ready, user, router])
 
-  useEffect(() => {
-    if (!ready || !user || !isStaff(user.role)) return
-    const loadProducts = async () => {
-      try {
-        const response = await api.get('/products')
-        setProducts(response.data)
-      } catch (error) {
-        console.error('Failed to load products', error)
-      }
-    }
-    loadProducts()
-  }, [ready, user])
-
+  // Search runs on the server: the catalog holds 25,731 products, far too many
+  // to download onto a phone at the counter.
   useEffect(() => {
     const term = searchTerm.trim()
     if (!term) {
@@ -58,29 +47,39 @@ export default function CashierPage() {
       return
     }
 
-    // A barcode scanner types the code and presses enter. Digits only, six or more.
-    if (/^\d{6,}$/.test(term)) {
-      const scanned = products.find((product) => product.barcode === term)
-      if (scanned) {
-        addToCart(scanned, 'box')
-        return
-      }
-      setPendingBarcode(term)
-      setBindTerm('')
-      setBindMessage('')
-      setSuggestions([])
-      return
-    }
+    let active = true
+    const timer = setTimeout(async () => {
+      try {
+        const response = await api.get(`/products/search?q=${encodeURIComponent(term)}`)
+        if (!active) return
+        const results: Product[] = response.data ?? []
 
-    const filtered = products
-      .filter(
-        (product) =>
-          product.name.toLowerCase().includes(term.toLowerCase()) ||
-          (product.barcode ? product.barcode.includes(term) : false)
-      )
-      .slice(0, 5)
-    setSuggestions(filtered)
-  }, [searchTerm, products])
+        // A barcode scanner types the code and presses enter. Digits only, six or more.
+        if (/^\d{6,}$/.test(term)) {
+          const scanned = results.find((product) => product.barcode === term)
+          if (scanned) {
+            addToCart(scanned, 'box')
+            return
+          }
+          setPendingBarcode(term)
+          setBindTerm('')
+          setBindMessage('')
+          setSuggestions([])
+          return
+        }
+
+        setSuggestions(results.slice(0, 5))
+      } catch (error) {
+        console.error('Failed to search products', error)
+      }
+    }, 250)
+
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchTerm])
 
   const addToCart = (product: Product, type: 'box' | 'strip') => {
     const existing = cart.find((item) => item.product.id === product.id && item.type === type)
@@ -186,7 +185,6 @@ tfoot td{font-weight:bold;border:0;padding-top:8px}
         barcode: pendingBarcode,
       })
       const updated = res.data as Product
-      setProducts((prev) => prev.map((item) => (item.id === updated.id ? updated : item)))
       addToCart(updated, 'box')
       setBindMessage(`تم ربط الباركود ${pendingBarcode} بمنتج ${updated.name}`)
       setPendingBarcode('')
@@ -208,11 +206,26 @@ tfoot td{font-weight:bold;border:0;padding-top:8px}
     }
   }
 
-  const bindCandidates = bindTerm.trim()
-    ? products
-        .filter((product) => product.name.toLowerCase().includes(bindTerm.trim().toLowerCase()))
-        .slice(0, 5)
-    : []
+  useEffect(() => {
+    const term = bindTerm.trim()
+    if (!term) {
+      setBindCandidates([])
+      return
+    }
+    let active = true
+    const timer = setTimeout(async () => {
+      try {
+        const response = await api.get(`/products/search?q=${encodeURIComponent(term)}`)
+        if (active) setBindCandidates((response.data ?? []).slice(0, 5))
+      } catch (error) {
+        console.error('Failed to search products for binding', error)
+      }
+    }, 250)
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [bindTerm])
 
   return (
     <div className="min-h-screen bg-background p-4">
