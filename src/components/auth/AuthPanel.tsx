@@ -13,17 +13,16 @@ export default function AuthPanel({ title, subtitle }: { title: string; subtitle
       <Link href="/" className="inline-flex items-center gap-3">
         <span className="bg-white w-11 h-11 rounded-xl flex items-center justify-center shrink-0">
           <svg viewBox="0 0 24 24" className="w-6 h-6 text-green-700" aria-hidden="true">
-            <path d="M4 11h16c0 4.4-3.6 8-8 8s-8-3.6-8-8z" fill="currentColor" />
+            <path d="M4.5 12h15c0 4.1-3.4 7.5-7.5 7.5S4.5 16.1 4.5 12z" fill="currentColor" />
             <rect
-              x="13.4"
-              y="2.2"
-              width="2.4"
-              height="8.6"
-              rx="1.2"
+              x="12.9"
+              y="2.6"
+              width="2.3"
+              height="9.6"
+              rx="1.15"
               fill="currentColor"
-              transform="rotate(20 14.6 6.5)"
+              transform="rotate(24 14 7.4)"
             />
-            <rect x="4" y="20" width="16" height="1.6" rx="0.8" fill="currentColor" />
           </svg>
         </span>
         <span className="text-lg font-bold leading-tight">صيدلية عبد الكريم</span>
