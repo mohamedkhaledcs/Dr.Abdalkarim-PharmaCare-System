@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
-import { formatPrice } from '@/lib/format'
+import { formatDateTime, formatPrice } from '@/lib/format'
 import qrcode from '@/vendor/qrcode'
 
 interface SlipItem {
@@ -35,21 +35,6 @@ const paymentLabels: Record<string, string> = {
   cod: 'الدفع عند الاستلام',
   instapay: 'إنستا باي',
   card: 'بطاقة',
-}
-
-// Same digits as the rest of the site: western numerals, Arabic month wording,
-// 24-hour clock. ar-EG alone prints Arabic-Indic digits.
-function slipDate(value: string): string {
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return ''
-  const day = String(date.getDate()).padStart(2, '0')
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const year = date.getFullYear()
-  const hours = date.getHours()
-  const minutes = String(date.getMinutes()).padStart(2, '0')
-  const period = hours < 12 ? 'ص' : 'م'
-  const hour12 = hours % 12 === 0 ? 12 : hours % 12
-  return `${day}/${month}/${year}، ${hour12}:${minutes} ${period}`
 }
 
 export default function OrderSlipPage() {
@@ -106,7 +91,9 @@ export default function OrderSlipPage() {
         <p className="text-xs text-gray-500 mt-1">
           رقم الطلب: {order.id.slice(0, 8).toUpperCase()}
         </p>
-        {order.created_at && <p className="text-xs text-gray-500">{slipDate(order.created_at)}</p>}
+        {order.created_at && (
+          <p className="text-xs text-gray-500">{formatDateTime(order.created_at)}</p>
+        )}
       </div>
 
       <div className="py-4 text-sm space-y-1 border-b border-dashed border-gray-300">
