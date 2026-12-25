@@ -16,11 +16,9 @@ export default function RegisterPage() {
     email: '',
     phone: '',
     password: '',
-    adminCode: '',
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [showAdminCode, setShowAdminCode] = useState(false)
   const { setUser } = useUserStore()
   const router = useRouter()
 
@@ -41,15 +39,7 @@ export default function RegisterPage() {
       const response = await api.post('/auth/register', { ...formData, phone: cleanedPhone })
       setUser(response.data.user, response.data.token)
 
-      if (
-        response.data.user.role === 'admin' ||
-        response.data.user.role === 'developer' ||
-        response.data.user.role === 'super_admin'
-      ) {
-        router.push('/dashboard')
-      } else {
-        router.push('/')
-      }
+      router.push('/')
     } catch (err: any) {
       setError(
         err.response?.data?.error || 'حدث خطأ في إنشاء الحساب (أو لا يمكن الاتصال بقاعدة البيانات)'
@@ -130,28 +120,6 @@ export default function RegisterPage() {
                 className="bg-gray-50 border-gray-200 focus:bg-white text-right"
               />
             </div>
-
-            {!showAdminCode ? (
-              <button
-                type="button"
-                onClick={() => setShowAdminCode(true)}
-                className="text-xs font-bold text-gray-400 hover:text-green-600 transition-colors block text-right pt-2"
-              >
-                هل أنت مدير أو كاشير؟ (أدخل الكود)
-              </button>
-            ) : (
-              <div className="pt-2 animate-in fade-in slide-in-from-top-2 duration-300">
-                <Input
-                  label="كود الصلاحية (اختياري)"
-                  type="password"
-                  placeholder="أدخل كود المسؤول"
-                  value={formData.adminCode}
-                  onChange={(e) => setFormData({ ...formData, adminCode: e.target.value })}
-                  disabled={loading}
-                  className="bg-amber-50/50 border-amber-200 focus:bg-white focus:border-amber-400 text-right"
-                />
-              </div>
-            )}
 
             {error && (
               <div className="p-4 bg-red-50/80 border border-red-100 rounded-xl flex items-start gap-3 mt-4">

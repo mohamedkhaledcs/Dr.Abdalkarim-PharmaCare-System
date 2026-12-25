@@ -5,7 +5,7 @@ const authService = new AuthService()
 
 export async function register(request: NextRequest) {
   try {
-    const { name, email, phone, password, adminCode } = await request.json()
+    const { name, email, phone, password } = await request.json()
 
     console.log(`[AuthController] Registration attempt: ${email}`)
 
@@ -30,17 +30,10 @@ export async function register(request: NextRequest) {
       return NextResponse.json({ error: 'البريد الإلكتروني غير صحيح' }, { status: 400 })
     }
 
-    // Determine role based on admin code
-    let role: 'admin' | 'user' = 'user'
-    const ADMIN_CODE = process.env.ADMIN_REGISTER_CODE || 'admin123'
-
-    if (adminCode && adminCode === ADMIN_CODE) {
-      role = 'admin'
-      console.log(`[AuthController] Admin registration confirmed for: ${email}`)
-    } else if (adminCode) {
-      console.warn(`[AuthController] Invalid admin code provided for: ${email}`)
-      return NextResponse.json({ error: 'كود المسؤول غير صحيح' }, { status: 400 })
-    }
+    // Public sign-up always creates a customer account. Staff accounts are
+    // created by the owner or the developer from the dashboard, never by a code
+    // typed into the sign-up form.
+    const role: 'user' = 'user'
 
     const result = await authService.register({
       name,
