@@ -382,7 +382,7 @@ export default function DashboardPage() {
                                     className="w-full h-full object-contain p-1"
                                   />
                                 ) : (
-                                  
+                                  <span className="text-xl text-gray-300">Rx</span>
                                 )}
                               </div>
                               <div>
