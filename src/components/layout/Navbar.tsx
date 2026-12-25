@@ -5,6 +5,7 @@ import { useRouter, usePathname } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import { useCartStore } from '@/store/cartStore'
 import { useUserStore } from '@/store/userStore'
+import { formatPrice } from '@/lib/format'
 
 const categories = [
   { key: 'Pain Relief', label: 'مسكنات وألم' },
@@ -142,7 +143,9 @@ export default function Navbar() {
                       <span className="text-sm font-medium text-gray-800 truncate">
                         {item.name}
                       </span>
-                      <span className="text-xs text-gray-500 shrink-0">{item.price} ج.م</span>
+                      <span className="text-xs text-gray-500 shrink-0">
+                        {formatPrice(item.price)}
+                      </span>
                     </button>
                   ))}
                 </div>

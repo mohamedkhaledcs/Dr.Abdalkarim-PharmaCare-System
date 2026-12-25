@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { categoryLabel } from '@/lib/categoryLabels'
+import { formatPrice } from '@/lib/format'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { Product } from '@/types'
@@ -130,9 +131,7 @@ export default function ProductPage({ params }: ProductPageProps) {
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 mb-8">
             <div className="flex items-end justify-between mb-4 pb-4 border-b border-gray-100">
               <span className="text-sm text-gray-500 font-medium">سعر العلبة</span>
-              <span className="text-3xl font-extrabold text-gray-900">
-                {price} <span className="text-sm font-medium text-gray-500">ج.م</span>
-              </span>
+              <span className="text-3xl font-extrabold text-gray-900">{formatPrice(price)}</span>
             </div>
 
             {product.strips_per_box > 1 && (
@@ -187,7 +186,7 @@ export default function ProductPage({ params }: ProductPageProps) {
               <div>
                 <span className="block text-sm text-gray-500 mb-1">الإجمالي</span>
                 <span className="text-2xl font-bold text-primary">
-                  {price * quantity} <span className="text-base font-medium">ج.م</span>
+                  {formatPrice(price * quantity)}
                 </span>
               </div>
 

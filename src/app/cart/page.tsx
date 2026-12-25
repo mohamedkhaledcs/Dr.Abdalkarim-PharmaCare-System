@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { useCartStore } from '@/store/cartStore'
 import { useUserStore } from '@/store/userStore'
+import { formatPrice } from '@/lib/format'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import Card from '@/components/ui/Card'
@@ -65,7 +66,7 @@ export default function CartPage() {
     const productList = items
       .map(
         (item) =>
-          `🔹 ${item.product.name} - عدد ${item.quantity} (بـ ${(item.product.price_box || 0) * item.quantity} ج.م)`
+          `🔹 ${item.product.name} - عدد ${item.quantity} (بـ ${formatPrice((item.product.price_box || 0) * item.quantity)})`
       )
       .join('\n')
 
@@ -176,7 +177,7 @@ export default function CartPage() {
                       <p className="text-xs text-gray-500">{item.product.category}</p>
                     )}
                     <p className="text-sm font-bold text-primary pt-1">
-                      {item.product.price_box} ج.م
+                      {formatPrice(item.product.price_box)}
                     </p>
                   </div>
 
@@ -262,7 +263,7 @@ export default function CartPage() {
               </div>
               <div className="flex justify-between pt-4 text-lg font-extrabold text-primary border-t border-gray-50">
                 <span>الإجمالي</span>
-                <span>{total.toFixed(2)} ج.م</span>
+                <span>{formatPrice(total)}</span>
               </div>
             </div>
 

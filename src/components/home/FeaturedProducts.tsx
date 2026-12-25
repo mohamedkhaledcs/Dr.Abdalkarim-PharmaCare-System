@@ -13,7 +13,10 @@ export default function FeaturedProducts() {
   const { addItem } = useCartStore()
 
   const featuredProducts = useMemo(() => {
-    return [...products].sort((a, b) => b.stock - a.stock).slice(0, 8)
+    const byStock = [...products].sort((a, b) => b.stock - a.stock)
+    const withImage = byStock.filter((product) => product.image)
+    const withoutImage = byStock.filter((product) => !product.image)
+    return [...withImage, ...withoutImage].slice(0, 8)
   }, [products])
 
   const handleAddToCart = useCallback(
