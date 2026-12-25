@@ -5,8 +5,10 @@ import { authMiddleware, roleMiddleware } from '../middlewares/auth'
 const orderService = new OrderService()
 
 export async function createOrder(request: NextRequest) {
+  // A customer can order without an account: the order is then stored with no
+  // user, and the name, phone and address they typed are what the pharmacist uses.
   const auth = await authMiddleware(request)
-  if (auth instanceof NextResponse) return auth
+  const userId = auth instanceof NextResponse ? null : auth.id
 
   try {
     console.log('[OrderController] POST /api/orders - Creating new order')
@@ -16,7 +18,7 @@ export async function createOrder(request: NextRequest) {
     const orderData = body.order || { type: 'system' }
     const items = body.items || []
 
-    const newOrder = await orderService.createOrder({ ...orderData, user_id: auth.id }, items)
+    const newOrder = await orderService.createOrder({ ...orderData, user_id: userId }, items)
 
     if (!newOrder) {
       console.error('[OrderController] Failed to create order')
