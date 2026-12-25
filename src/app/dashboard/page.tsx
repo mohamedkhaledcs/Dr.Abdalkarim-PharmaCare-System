@@ -614,24 +614,24 @@ export default function DashboardPage() {
         <div>
           {/* Sub Tabs for Users */}
           <div className="flex gap-2 mb-6">
-            {canManageUsers && (
-              <Button
+            <Button
               onClick={() => {
                 setActiveSubTab('list')
                 setEditingId(null)
               }}
-                variant={activeSubTab === 'list' ? 'primary' : 'secondary'}
-              >
-                عرض المستخدمين
-            </Button>
-            <Button
-              onClick={() => {
-                setActiveSubTab('add')
-                setEditingId(null)
-                setUserFormData({ name: '', email: '', phone: '', role: 'user' })
-              }}
-              variant={activeSubTab === 'add' ? 'primary' : 'secondary'}
+              variant={activeSubTab === 'list' ? 'primary' : 'secondary'}
             >
+              عرض المستخدمين
+            </Button>
+            {canManageUsers && (
+              <Button
+                onClick={() => {
+                  setActiveSubTab('add')
+                  setEditingId(null)
+                  setUserFormData({ name: '', email: '', phone: '', role: 'user' })
+                }}
+                variant={activeSubTab === 'add' ? 'primary' : 'secondary'}
+              >
                 إضافة مستخدم
               </Button>
             )}
