@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { ProductService } from '../services/productService'
-import { roleMiddleware } from '../middlewares/auth'
+import { roleMiddleware, staffMiddleware } from '../middlewares/auth'
 
 const productService = new ProductService()
 
@@ -41,6 +41,45 @@ export async function getCategoryProducts(request: NextRequest) {
       { error: 'Internal server error', details: String(error) },
       { status: 500 }
     )
+  }
+}
+
+// Links a scanned barcode to a product. The catalog arrived without any barcode
+// data, so the code is learned the first time a product is scanned at the counter
+// and every later scan finds it instantly.
+export async function setBarcode(request: NextRequest) {
+  const auth = await staffMiddleware(request)
+  if (auth instanceof NextResponse) return auth
+
+  try {
+    const body = await request.json()
+    const productId = String(body.productId ?? '')
+    const barcode = String(body.barcode ?? '').trim()
+
+    if (!productId) {
+      return NextResponse.json({ error: 'productId is required' }, { status: 400 })
+    }
+    if (!/^[0-9]{6,14}$/.test(barcode)) {
+      return NextResponse.json({ error: 'invalid_barcode' }, { status: 400 })
+    }
+
+    const taken = await productService.findByBarcode(barcode)
+    if (taken) {
+      return NextResponse.json(
+        { error: 'duplicate', product: { id: taken.id, name: taken.name } },
+        { status: 409 }
+      )
+    }
+
+    const product = await productService.setBarcode(productId, barcode)
+    if (!product) {
+      return NextResponse.json({ error: 'already_has_barcode' }, { status: 409 })
+    }
+
+    return NextResponse.json(product)
+  } catch (error) {
+    console.error('[ProductController] Error setting barcode:', error)
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }
 

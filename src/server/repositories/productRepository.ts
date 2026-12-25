@@ -206,6 +206,36 @@ export class ProductRepository {
     return true
   }
 
+  async findByBarcode(barcode: string): Promise<Product | null> {
+    const { data, error } = await supabaseAdmin
+      .from(TABLE)
+      .select('*')
+      .eq('barcode', barcode)
+      .maybeSingle()
+    if (error) {
+      console.error('[ProductRepository] findByBarcode failed:', error.message)
+      return null
+    }
+    return data ? mapRow(data) : null
+  }
+
+  // A barcode is written once. The update only lands on a product that has none,
+  // so two counters cannot overwrite each other's work.
+  async setBarcodeIfEmpty(productId: string, barcode: string): Promise<Product | null> {
+    const { data, error } = await supabaseAdmin
+      .from(TABLE)
+      .update({ barcode })
+      .eq('id', productId)
+      .or('barcode.is.null,barcode.eq.')
+      .select('*')
+      .maybeSingle()
+    if (error) {
+      console.error('[ProductRepository] setBarcodeIfEmpty failed:', error.message)
+      return null
+    }
+    return data ? mapRow(data) : null
+  }
+
   async search(query: string): Promise<Product[]> {
     const term = query.trim()
     if (!term) return this.findAll()

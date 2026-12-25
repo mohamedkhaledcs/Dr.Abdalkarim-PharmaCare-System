@@ -43,3 +43,17 @@ export async function fullAccessMiddleware(request: NextRequest) {
 
   return payload
 }
+
+// Any signed-in member of the pharmacy team: the two full-access roles, admins
+// and cashiers. Used for counter work such as linking a barcode to a product.
+export async function staffMiddleware(request: NextRequest) {
+  const payload = await authMiddleware(request)
+  if (payload instanceof NextResponse) return payload
+
+  const role = payload.role
+  if (role !== 'super_admin' && role !== 'developer' && role !== 'admin' && role !== 'cashier') {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  }
+
+  return payload
+}

@@ -43,6 +43,14 @@ export class ProductService {
     return productRepository.delete(id)
   }
 
+  async setBarcode(productId: string, barcode: string): Promise<Product | null> {
+    return productRepository.setBarcodeIfEmpty(productId, barcode)
+  }
+
+  async findByBarcode(barcode: string): Promise<Product | null> {
+    return productRepository.findByBarcode(barcode)
+  }
+
   async searchProducts(query: string): Promise<Product[]> {
     console.log(`[ProductService] Searching products with query: ${query}`)
     return productRepository.search(query)
