@@ -15,7 +15,12 @@ export async function createOrder(request: NextRequest) {
     const body = await request.json()
     console.log('[OrderController] Order data:', body)
 
-    const orderData = body.order || { type: 'system' }
+    const orderData = {
+      ...(body.order || { type: 'system' }),
+      payment_method: body.payment_method ?? body.order?.payment_method,
+      phone: body.phone ?? body.order?.phone,
+      address: body.address ?? body.order?.address,
+    }
     const items = body.items || []
 
     const newOrder = await orderService.createOrder({ ...orderData, user_id: userId }, items)
