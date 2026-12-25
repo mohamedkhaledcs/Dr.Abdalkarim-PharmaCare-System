@@ -66,7 +66,7 @@ export default function SearchPage() {
             نتائج البحث عن: <span className="text-primary">&quot;{query}&quot;</span>
           </h1>
           <p className="text-gray-500 font-medium">
-            {!loading && products.length > 0 && `وجدنا ${products.length} منتج`}
+            {!loading && products.length > 0 && `وجدنا ${itemCountLabel(products.length)}`}
           </p>
         </div>
         <button
