@@ -1,5 +1,7 @@
 'use client'
 
+import { categoryLabel } from '@/lib/categoryLabels'
+
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { Product } from '@/types'
@@ -57,7 +59,9 @@ export default function CategoryPage({ params }: CategoryPageProps) {
     <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-12 min-h-screen">
       <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-100 pb-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900 mb-2">{category}</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900 mb-2">
+            {categoryLabel(category)}
+          </h1>
           <p className="text-gray-500 font-medium">
             {!loading && products.length > 0 && `عدد المنتجات المتاحة: ${products.length}`}
           </p>

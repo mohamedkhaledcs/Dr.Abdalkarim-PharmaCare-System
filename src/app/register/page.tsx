@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import AuthPanel from '@/components/auth/AuthPanel'
 import { useUserStore } from '@/store/userStore'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
@@ -56,36 +57,10 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50/80 p-4 sm:p-8 font-cairo">
       <div className="max-w-5xl w-full bg-white rounded-[2rem] shadow-[0_8px_40px_rgba(0,0,0,0.06)] overflow-hidden flex flex-col md:flex-row min-h-[650px] border border-gray-100 relative">
-        {/* Brand Panel */}
-        <div className="md:w-5/12 bg-green-700 p-10 text-white hidden md:flex flex-col">
-          <Link href="/" className="inline-flex items-center gap-3">
-            <span className="bg-white p-2 rounded-xl">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-7 h-7 text-green-700"
-              >
-                <path d="M7 11c0 2.2 2 4 5 4s5-1.8 5-4" />
-                <path d="M12 15v6" />
-                <path d="M9 21h6" />
-                <path d="M12 2v9" />
-                <path d="M9 5c0-1.7 1.3-3 3-3s3 1.3 3 3-1.3 3-3 3-3 1.3-3 3 1.3 3 3 3" />
-              </svg>
-            </span>
-            <span className="text-lg font-bold">صيدلية عبد الكريم</span>
-          </Link>
-
-          <div className="mt-auto">
-            <h2 className="text-3xl font-black leading-tight mb-4">انضم إلينا اليوم</h2>
-            <p className="text-white/85 text-base leading-relaxed">
-              أنشئ حسابك الآن وتابع طلباتك ومستحضراتك من مكان واحد.
-            </p>
-          </div>
-        </div>
+        <AuthPanel
+          title="انضم إلينا اليوم"
+          subtitle="أنشئ حسابك وتابع طلباتك ومستحضراتك من مكان واحد."
+        />
 
         {/* Form Panel */}
         <div className="md:w-7/12 p-8 sm:p-12 md:p-14 flex flex-col justify-center bg-white relative z-10 text-right">
