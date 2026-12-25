@@ -28,12 +28,6 @@ export default function Navbar() {
   const router = useRouter()
   const pathname = usePathname()
 
-  if (pathname === '/login' || pathname === '/register' || pathname === '/forgot-password') {
-    return null
-  }
-
-  const cartTotal = items.length
-
   useEffect(() => {
     const q = searchQuery.trim()
     if (q.length < 2) {
@@ -58,6 +52,12 @@ export default function Navbar() {
       clearTimeout(timer)
     }
   }, [searchQuery])
+
+  if (pathname === '/login' || pathname === '/register' || pathname === '/forgot-password') {
+    return null
+  }
+
+  const cartTotal = items.length
 
   const handleSearch = (e?: React.FormEvent) => {
     if (e) e.preventDefault()
