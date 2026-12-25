@@ -44,11 +44,11 @@ export default function ProductPage({ params }: ProductPageProps) {
       if (!product?.category) return
       try {
         const all = await productService.getProducts()
-        setRelated(
-          all
-            .filter((item) => item.category === product.category && item.id !== product.id)
-            .slice(0, 5)
+        const sameCategory = all.filter(
+          (item) => item.category === product.category && item.id !== product.id
         )
+        const withImage = sameCategory.filter((item) => item.image)
+        setRelated([...withImage, ...sameCategory.filter((item) => !item.image)].slice(0, 5))
       } catch (error) {
         console.error('Failed to load related products', error)
       }
