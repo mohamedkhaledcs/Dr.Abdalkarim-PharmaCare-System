@@ -54,7 +54,7 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50/80 p-4 sm:p-8 font-cairo">
       <div className="max-w-5xl w-full bg-white rounded-[2rem] shadow-[0_8px_40px_rgba(0,0,0,0.06)] overflow-hidden flex flex-col md:flex-row min-h-[650px] border border-gray-100 relative">
         {/* Decorative Brand Panel */}
-        <div className="md:w-5/12 bg-gradient-to-br from-green-600 to-green-800 p-12 text-white flex-col justify-between relative overflow-hidden hidden md:flex">
+        <div className="md:w-5/12 bg-green-700 p-12 text-white flex-col justify-between relative overflow-hidden hidden md:flex">
           <div className="absolute top-0 right-0 -mr-16 -mt-16 w-80 h-80 rounded-full bg-white/10 blur-3xl"></div>
           <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-80 h-80 rounded-full bg-black/20 blur-3xl"></div>
 
