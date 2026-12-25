@@ -78,16 +78,11 @@ export default function ResetPasswordPage() {
                 strokeLinejoin="round"
                 className="w-8 h-8 text-primary"
               >
-                <path d="M4.5 12h15c0 4.1-3.4 7.5-7.5 7.5S4.5 16.1 4.5 12z" fill="currentColor" />
-                <rect
-                  x="12.9"
-                  y="2.6"
-                  width="2.3"
-                  height="9.6"
-                  rx="1.15"
-                  fill="currentColor"
-                  transform="rotate(24 14 7.4)"
-                />
+                <path d="M4.8 11h14.4c0 3.5-3 6.3-7.2 6.3S4.8 14.5 4.8 11z" />
+                <path d="M12 17.3v2.2" />
+                <path d="M8.4 20.4h7.2" />
+                <path d="M16.4 20.2c1.6-1.5 1.2-3.3-.6-4.1-1.7-.8-1.8-2.4-.3-3.4 1.6-1 1.7-2.6.3-3.6-1.1-.8-2.6-.7-3.5.3" />
+                <circle cx="12.6" cy="7.2" r="1.15" fill="currentColor" stroke="none" />
               </svg>
             </div>
             <span className="tracking-tight text-gray-900">صيدلية عبد الكريم</span>
