@@ -1,9 +1,15 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
+import { staffMiddleware } from '@/server/middlewares/auth'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET() {
+// The counter's takings are the pharmacy's own business, so both reading and
+// writing them needs a team login.
+export async function GET(request: NextRequest) {
+  const auth = await staffMiddleware(request)
+  if (auth instanceof NextResponse) return auth
+
   const { data, error } = await supabaseAdmin
     .from('sales')
     .select('*')
@@ -14,7 +20,10 @@ export async function GET() {
   return NextResponse.json(data ?? [])
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  const auth = await staffMiddleware(request)
+  if (auth instanceof NextResponse) return auth
+
   try {
     const body = await request.json()
     const kind = body.kind === 'return' ? 'return' : 'sale'

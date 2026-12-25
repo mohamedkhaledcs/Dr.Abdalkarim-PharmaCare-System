@@ -21,7 +21,14 @@ export async function createOrder(request: NextRequest) {
       phone: body.phone ?? body.order?.phone,
       address: body.address ?? body.order?.address,
     }
-    const items = body.items || []
+    const items = Array.isArray(body.items) ? body.items : []
+
+    if (items.length === 0) {
+      return NextResponse.json({ error: 'الطلب فارغ' }, { status: 400 })
+    }
+    if (!orderData.phone || String(orderData.phone).replace(/\D/g, '').length !== 11) {
+      return NextResponse.json({ error: 'رقم الهاتف غير صحيح' }, { status: 400 })
+    }
 
     const newOrder = await orderService.createOrder({ ...orderData, user_id: userId }, items)
 
