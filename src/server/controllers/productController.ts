@@ -47,6 +47,16 @@ export async function getCategoryProducts(request: NextRequest) {
 // Links a scanned barcode to a product. The catalog arrived without any barcode
 // data, so the code is learned the first time a product is scanned at the counter
 // and every later scan finds it instantly.
+export async function countProducts(_request: NextRequest) {
+  try {
+    const total = await productService.countProducts()
+    return NextResponse.json({ total })
+  } catch (error) {
+    console.error('[ProductController] Error counting products:', error)
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+  }
+}
+
 export async function setBarcode(request: NextRequest) {
   const auth = await staffMiddleware(request)
   if (auth instanceof NextResponse) return auth

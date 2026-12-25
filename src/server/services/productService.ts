@@ -10,6 +10,10 @@ export class ProductService {
     return products
   }
 
+  async countProducts(): Promise<number> {
+    return productRepository.countAll()
+  }
+
   async getProductById(id: string): Promise<Product | null> {
     console.log(`[ProductService] Getting product by ID: ${id}`)
     return productRepository.findById(id)

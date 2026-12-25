@@ -206,6 +206,17 @@ export class ProductRepository {
     return true
   }
 
+  async countAll(): Promise<number> {
+    const { count, error } = await supabaseAdmin
+      .from(TABLE)
+      .select('id', { count: 'exact', head: true })
+    if (error) {
+      console.error('[ProductRepository] countAll failed:', error.message)
+      return 0
+    }
+    return count ?? 0
+  }
+
   async findByBarcode(barcode: string): Promise<Product | null> {
     const { data, error } = await supabaseAdmin
       .from(TABLE)
