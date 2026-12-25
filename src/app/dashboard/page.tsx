@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { isFullAccess, isStaff, roleLabels } from '@/lib/roles'
 import { useUserReady } from '@/lib/useUserReady'
+import { categoryLabel } from '@/lib/categoryLabels'
 import { Product, User, Order } from '@/types'
 import api from '@/services/api'
 import { useUserStore } from '@/store/userStore'
@@ -432,7 +433,7 @@ export default function DashboardPage() {
                           </td>
                           <td className="px-6 py-4">
                             <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600 whitespace-nowrap">
-                              {product.category || 'غير مصنف'}
+                              {product.category ? categoryLabel(product.category) : 'غير مصنف'}
                             </span>
                           </td>
                           <td className="px-6 py-4">
@@ -450,9 +451,19 @@ export default function DashboardPage() {
                           </td>
                           <td className="px-6 py-4">
                             <span
-                              className={`inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold ${product.stock > 10 ? 'bg-green-50 text-green-600 border border-green-100' : product.stock > 0 ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-red-50 text-red-600 border border-red-100'}`}
+                              className={`inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold ${
+                                product.stock_known === false
+                                  ? 'bg-gray-100 text-gray-600 border border-gray-200'
+                                  : product.stock > 10
+                                    ? 'bg-green-50 text-green-600 border border-green-100'
+                                    : product.stock > 0
+                                      ? 'bg-orange-50 text-orange-600 border border-orange-100'
+                                      : 'bg-red-50 text-red-600 border border-red-100'
+                              }`}
                             >
-                              {product.stock} وحدة
+                              {product.stock_known === false
+                                ? 'الكمية غير مسجلة'
+                                : `${product.stock} وحدة`}
                             </span>
                           </td>
                           <td className="px-6 py-4">
