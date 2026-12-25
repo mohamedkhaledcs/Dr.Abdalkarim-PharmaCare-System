@@ -19,6 +19,10 @@ export default function CashierPage() {
   const [cart, setCart] = useState<CartItem[]>([])
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
   const [isReturn, setIsReturn] = useState(false)
+  const [pendingBarcode, setPendingBarcode] = useState('')
+  const [bindTerm, setBindTerm] = useState('')
+  const [bindSaving, setBindSaving] = useState(false)
+  const [bindMessage, setBindMessage] = useState('')
 
   useEffect(() => {
     const loadProducts = async () => {
@@ -46,6 +50,11 @@ export default function CashierPage() {
         addToCart(scanned, 'box')
         return
       }
+      setPendingBarcode(term)
+      setBindTerm('')
+      setBindMessage('')
+      setSuggestions([])
+      return
     }
 
     const filtered = products
@@ -152,6 +161,44 @@ tfoot td{font-weight:bold;border:0;padding-top:8px}
     setCart([])
   }
 
+  const bindBarcode = async (product: Product) => {
+    if (!pendingBarcode) return
+    try {
+      setBindSaving(true)
+      setBindMessage('')
+      const res = await api.post('/products/barcode', {
+        productId: product.id,
+        barcode: pendingBarcode,
+      })
+      const updated = res.data as Product
+      setProducts((prev) => prev.map((item) => (item.id === updated.id ? updated : item)))
+      addToCart(updated, 'box')
+      setBindMessage(`تم ربط الباركود ${pendingBarcode} بمنتج ${updated.name}`)
+      setPendingBarcode('')
+      setBindTerm('')
+    } catch (err: any) {
+      const status = err?.response?.status
+      if (status === 409) {
+        const data = err.response.data
+        setBindMessage(
+          data?.error === 'duplicate'
+            ? `هذا الباركود مربوط بالفعل بمنتج ${data?.product?.name ?? ''}`
+            : 'هذا المنتج له باركود آخر بالفعل'
+        )
+      } else {
+        setBindMessage('تعذر حفظ الباركود، حاول مرة أخرى')
+      }
+    } finally {
+      setBindSaving(false)
+    }
+  }
+
+  const bindCandidates = bindTerm.trim()
+    ? products
+        .filter((product) => product.name.toLowerCase().includes(bindTerm.trim().toLowerCase()))
+        .slice(0, 5)
+    : []
+
   return (
     <div className="min-h-screen bg-background p-4">
       <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -192,6 +239,56 @@ tfoot td{font-weight:bold;border:0;padding-top:8px}
               </div>
             )}
           </div>
+
+          {pendingBarcode && (
+            <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+              <p className="text-sm font-semibold text-amber-900">
+                الباركود {pendingBarcode} غير مربوط بأي منتج بعد
+              </p>
+              <p className="text-xs text-amber-800 mt-1">
+                ابحث عن المنتج بالاسم واربطه به. بعد ذلك يكفي مسح الباركود ليضاف المنتج مباشرة.
+              </p>
+              <div className="mt-3">
+                <Input
+                  placeholder="اسم المنتج..."
+                  value={bindTerm}
+                  onChange={(e) => setBindTerm(e.target.value)}
+                />
+              </div>
+              {bindCandidates.length > 0 && (
+                <div className="mt-2 space-y-2">
+                  {bindCandidates.map((product) => (
+                    <div
+                      key={product.id}
+                      className="flex items-center justify-between gap-3 rounded-xl bg-white p-2"
+                    >
+                      <span className="text-sm font-semibold">{product.name}</span>
+                      <Button size="sm" disabled={bindSaving} onClick={() => bindBarcode(product)}>
+                        اربط
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="mt-3 flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    setPendingBarcode('')
+                    setBindTerm('')
+                  }}
+                  className="text-xs text-amber-900 underline"
+                >
+                  تجاهل هذا الباركود
+                </button>
+              </div>
+            </div>
+          )}
+
+          {bindMessage && (
+            <p className="mb-4 rounded-xl bg-gray-100 px-3 py-2 text-xs text-gray-700">
+              {bindMessage}
+            </p>
+          )}
         </div>
 
         {/* Cart Section */}
