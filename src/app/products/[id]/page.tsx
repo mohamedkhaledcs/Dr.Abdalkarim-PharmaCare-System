@@ -7,6 +7,7 @@ import Image from 'next/image'
 import { Product } from '@/types'
 import { productService } from '@/services/productService'
 import Button from '@/components/ui/Button'
+import ProductCard from '@/components/product/ProductCard'
 import { useCartStore } from '@/store/cartStore'
 
 interface ProductPageProps {
@@ -17,6 +18,7 @@ export default function ProductPage({ params }: ProductPageProps) {
   const [product, setProduct] = useState<Product | null>(null)
   const [loading, setLoading] = useState(true)
   const [quantity, setQuantity] = useState(1)
+  const [related, setRelated] = useState<Product[]>([])
 
   const { addItem } = useCartStore()
   const router = useRouter()
@@ -36,6 +38,23 @@ export default function ProductPage({ params }: ProductPageProps) {
 
     loadProduct()
   }, [params.id])
+
+  useEffect(() => {
+    const loadRelated = async () => {
+      if (!product?.category) return
+      try {
+        const all = await productService.getProducts()
+        setRelated(
+          all
+            .filter((item) => item.category === product.category && item.id !== product.id)
+            .slice(0, 5)
+        )
+      } catch (error) {
+        console.error('Failed to load related products', error)
+      }
+    }
+    loadRelated()
+  }, [product])
 
   const handleAddToCart = () => {
     if (product) {
@@ -245,6 +264,24 @@ export default function ProductPage({ params }: ProductPageProps) {
           </div>
         </div>
       </div>
+
+      {related.length > 0 && (
+        <section className="mt-16 pt-10 border-t border-gray-100">
+          <h2 className="text-lg font-bold text-gray-900 mb-5">منتجات من نفس القسم</h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            {related.map((item) => (
+              <ProductCard
+                key={item.id}
+                product={item}
+                onAddToCart={(next) => {
+                  addItem(next, 1)
+                  router.push('/cart')
+                }}
+              />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 }
