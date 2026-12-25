@@ -74,22 +74,66 @@ export class ProductRepository {
     return (data ?? []).map(mapRow)
   }
 
+  // Arabic-speaking customers read an Arabic interface, so Arabic names come
+  // first inside a category and Latin names follow.
+  private static ARABIC_NAME = '^[\u0621-\u064A]'
+
+  private categoryQuery(category: string, arabic: boolean) {
+    const base = supabaseAdmin
+      .from(TABLE)
+      .select('*', { count: 'exact' })
+      .ilike('category', category)
+    const pattern = ProductRepository.ARABIC_NAME
+    return arabic ? base.filter('name', 'imatch', pattern) : base.not('name', 'imatch', pattern)
+  }
+
+  private async countByScript(category: string, arabic: boolean): Promise<number> {
+    const { count, error } = await this.categoryQuery(category, arabic).limit(0).order('id')
+    if (error) {
+      console.error('[ProductRepository] countByScript failed:', error.message)
+      return 0
+    }
+    return count ?? 0
+  }
+
+  private async pageByScript(
+    category: string,
+    arabic: boolean,
+    limit: number,
+    offset: number
+  ): Promise<ProductRow[]> {
+    if (limit <= 0) return []
+    const { data, error } = await this.categoryQuery(category, arabic)
+      .order('name', { ascending: true })
+      .order('id', { ascending: true })
+      .range(offset, offset + limit - 1)
+    if (error) {
+      console.error('[ProductRepository] pageByScript failed:', error.message)
+      return []
+    }
+    return data ?? []
+  }
+
   async findByCategoryPaged(
     category: string,
     limit: number,
     offset: number
   ): Promise<{ products: Product[]; total: number }> {
-    const { data, error, count } = await supabaseAdmin
-      .from(TABLE)
-      .select('*', { count: 'exact' })
-      .ilike('category', category)
-      .order('name', { ascending: true })
-      .range(offset, offset + limit - 1)
-    if (error) {
-      console.error('[ProductRepository] findByCategoryPaged failed:', error.message)
-      return { products: [], total: 0 }
+    const arabicCount = await this.countByScript(category, true)
+    const latinCount = await this.countByScript(category, false)
+    const total = arabicCount + latinCount
+
+    const rows: ProductRow[] = []
+    if (offset < arabicCount) {
+      const take = Math.min(limit, arabicCount - offset)
+      rows.push(...(await this.pageByScript(category, true, take, offset)))
+      const rest = limit - rows.length
+      if (rest > 0) rows.push(...(await this.pageByScript(category, false, rest, 0)))
+    } else {
+      rows.push(...(await this.pageByScript(category, false, limit, offset - arabicCount)))
     }
-    return { products: (data ?? []).map(mapRow), total: count ?? 0 }
+
+    return { products: rows.map(mapRow), total }
   }
 
   async create(product: Omit<Product, 'id' | 'created_at'>): Promise<Product | null> {
