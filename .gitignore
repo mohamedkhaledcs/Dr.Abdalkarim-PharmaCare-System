@@ -28,3 +28,10 @@ build
 .DS_Store
 *.pem
 coverage
+
+# vercel
+.vercel
+
+# runtime data written by the app
+data/users.json
+data/reset_tokens.json

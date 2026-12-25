@@ -1,94 +1,113 @@
-# 💊 Dr. Abdalkarim PharmaCare System
+# Dr. Abdalkarim PharmaCare System
 
-A fullstack pharmacy management system built with Next.js, TypeScript, and Supabase.
+A pharmacy management system built for one pharmacy in Egypt. It has three parts: a storefront where customers order medicines online, a cashier screen for selling at the counter, and an admin dashboard for products, stock, orders and users.
 
----
+Built with Next.js, TypeScript and Supabase.
 
-## 🚀 Features
+## Features
 
-* 🛒 Online ordering system
-* 💬 WhatsApp order integration
-* 🧾 POS (Cashier Mode)
-* 📊 Admin Dashboard
-* 🔄 Offline support (IndexedDB)
-* 🔁 Sync system (Local ↔ Online)
-* 🔐 Role-based authentication (Admin / Cashier / User)
+**Storefront**
+- Home page with search, featured products and category filters
+- Search by Arabic or English name, with typo tolerance
+- Product pages with description, usage, dosage, stock and box and strip prices
+- Cart, checkout and order confirmation
+- Order history on the profile page
 
----
+**Cashier**
+- Search a medicine and add it to the sale by box or by strip
+- The strip price is calculated from the box price and the number of strips in the box
+- Running total and a printed receipt
 
-## 🛠️ Tech Stack
+**Admin dashboard**
+- Add, edit and delete products, with price, stock and strips per box
+- Review orders and change their status
+- Manage users and roles
 
-* Frontend: Next.js + React + TypeScript
-* Backend: Next.js API Routes
-* Database: Supabase (PostgreSQL)
-* Offline DB: IndexedDB
-* State Management: Zustand
+**Accounts**
+- Register, sign in, forgot password and reset password
+- Three roles: admin, cashier and user
+- Passwords hashed with bcrypt, sessions signed with JWT
 
----
+**Offline mode**
+- Products and sales are cached in IndexedDB
+- Sales made offline are synced when the connection comes back
 
-## 📦 Installation
+**Operations**
+- `GET /api/health` reports whether the app is reading from Supabase or from the bundled data file
+- `GET /api/products`, `/api/products/[id]` and `/api/products/search` serve the catalog
+
+## Tech stack
+
+| Layer | Choice |
+| --- | --- |
+| Framework | Next.js 14, App Router |
+| Language | TypeScript |
+| UI | React 18, Tailwind CSS |
+| State | Zustand |
+| Database | Supabase (Postgres) |
+| Offline store | IndexedDB |
+| Auth | bcryptjs, jsonwebtoken |
+| Email | nodemailer |
+
+## Project structure
+
+```
+src/app          pages and API routes
+src/components   UI components
+src/server       controllers, services and repositories
+src/lib          Supabase client and IndexedDB helpers
+src/store        Zustand stores
+src/services     client side API and sync services
+src/types        shared TypeScript types
+data             products.json, used when the database is not connected
+docs             setup, database and testing guides
+scripts          one off data scripts
+```
+
+## Getting started
 
 ```bash
-git clone https://github.com/mohamedkhaledcs/Dr.Abdalkarim-PharmaCare-System.git
-cd Dr.Abdalkarim-PharmaCare-System
 npm install
-```
-
----
-
-## ⚙️ Environment Variables
-
-Create a file named `.env.local`:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_key
-```
-
----
-
-## 🗄️ Database Setup
-
-1. Go to Supabase Dashboard
-2. Open SQL Editor
-3. Run:
-
-   * schema.sql
-   * data.sql
-
----
-
-## ▶️ Run Project
-
-```bash
 npm run dev
 ```
 
----
+The app runs on http://localhost:3000.
 
-## 🌐 Access
+## Environment variables
 
-* Frontend: http://localhost:3000
-* API: http://localhost:3000/api/products
+Copy `.env.example` to `.env.local` and fill it in.
 
----
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public anon key, used in the browser |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server only key, used by the API routes |
+| `JWT_SECRET` | Secret used to sign session tokens |
+| `ADMIN_REGISTER_CODE` | Code required to create an admin account |
+| `NEXT_PUBLIC_APP_URL` | Public URL, used in password reset links |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS` | SMTP account used for password reset emails |
 
-## 📌 Notes
+## Database
 
-* Prices are dynamic and may vary
-* Designed to be reusable for any pharmacy
+1. Create a project on Supabase.
+2. Open the SQL editor and run `schema.sql`, then `data.sql` to load the starting catalog.
+3. Add the project URL and keys to `.env.local`.
 
----
+If Supabase is not configured, the API falls back to `data/products.json`, so the storefront still works with the bundled catalog.
 
-## 🧠 Future Improvements
+## Scripts
 
-* Advanced search system
-* Real-time sync
-* Payment integration
-* Mobile app version
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm run start` | Run the production build |
+| `npm run lint` | ESLint |
 
----
+## Code style
 
-## 👨‍💻 Author
+The code is formatted with Prettier using `.prettierrc`: no semicolons, single quotes, two space indent, 100 columns. Run `npx prettier --write "src/**/*.{ts,tsx,css}"` before committing.
+
+## Author
 
 Mohamed Khaled
