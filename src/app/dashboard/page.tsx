@@ -30,7 +30,7 @@ interface UserFormData {
   name: string
   email: string
   phone: string
-  role: 'admin' | 'super_admin' | 'cashier' | 'user'
+  role: 'admin' | 'super_admin' | 'developer' | 'cashier' | 'user'
 }
 
 export default function DashboardPage() {
