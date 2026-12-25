@@ -18,7 +18,7 @@ export default function FeaturedProducts() {
 
   const handleAddToCart = useCallback(
     (product: Product) => {
-      addItem(product, 1, 'box')
+      addItem(product, 1)
     },
     [addItem]
   )
