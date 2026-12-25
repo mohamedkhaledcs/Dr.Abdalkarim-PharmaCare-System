@@ -11,7 +11,7 @@ import { useUserStore } from '@/store/userStore'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import Card from '@/components/ui/Card'
-import { formatPrice } from '@/lib/format'
+import { formatDate, formatPrice, formatTime } from '@/lib/format'
 
 interface FormData {
   name: string
@@ -754,12 +754,17 @@ export default function DashboardPage() {
                 <Card key={order.id} className="p-4">
                   <div className="flex justify-between items-start">
                     <div>
-                      <h3 className="font-bold">طلب #{order.id.slice(-8)}</h3>
+                      <h3 className="font-bold">
+                        طلب{' '}
+                        <span dir="ltr" className="font-mono">
+                          {order.invoice_number || order.id.slice(-8)}
+                        </span>
+                      </h3>
                       <p className="text-sm">
                         النوع: {order.type === 'whatsapp' ? 'واتساب' : 'نظام'}
                       </p>
                       <p className="text-sm">
-                        التاريخ: {new Date(order.created_at).toLocaleDateString('ar-EG')}
+                        التاريخ: {formatDate(order.created_at)} - {formatTime(order.created_at)}
                       </p>
                     </div>
                     <div className="text-left">

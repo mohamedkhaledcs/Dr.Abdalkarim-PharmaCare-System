@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { OrderService } from '../services/orderService'
 import { authMiddleware, roleMiddleware } from '../middlewares/auth'
+import { invoiceNumbers } from '../services/invoiceNumberService'
 
 const orderService = new OrderService()
 
@@ -70,15 +71,22 @@ export async function getUserOrders(request: NextRequest) {
   if (auth instanceof NextResponse) return auth
 
   try {
-    if (auth.role === 'admin' || auth.role === 'super_admin' || auth.role === 'developer') {
-      console.log('[OrderController] GET /api/orders - Getting ALL orders for admin')
-      const orders = await orderService.getAllOrders()
-      return NextResponse.json(orders)
-    } else {
-      console.log('[OrderController] GET /api/orders - Getting user orders:', auth.id)
-      const orders = await orderService.getOrdersByUserId(auth.id)
-      return NextResponse.json(orders)
-    }
+    const isAdmin =
+      auth.role === 'admin' || auth.role === 'super_admin' || auth.role === 'developer'
+    console.log(
+      '[OrderController] GET /api/orders -',
+      isAdmin ? 'Getting ALL orders for admin' : 'Getting user orders: ' + auth.id
+    )
+    const orders = isAdmin
+      ? await orderService.getAllOrders()
+      : await orderService.getOrdersByUserId(auth.id)
+    const numbers = await invoiceNumbers('orders', orders)
+    return NextResponse.json(
+      orders.map((order) => ({
+        ...order,
+        invoice_number: numbers.get(String(order.id)) ?? '',
+      }))
+    )
   } catch (error) {
     console.error('[OrderController] Error getting user orders:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

@@ -122,6 +122,8 @@ export default function CashierPage() {
   }
 
   const printReceipt = () => {
+    if (cart.length === 0) return
+
     const rows = cart
       .map((item) => {
         const unitPrice = getUnitPrice(item)
@@ -136,10 +138,20 @@ export default function CashierPage() {
       type: item.type,
       unit_price: getUnitPrice(item),
     }))
+    const total = getTotal()
     const receiptTitle = isReturn ? 'إشعار مرتجع' : 'فاتورة'
     const receiptFooter = isReturn ? 'تم استرجاع المبلغ' : 'تشرفنا بزيارتكم'
+    const printedAt = new Date()
 
-    const html = `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>فاتورة</title>
+    // The print window opens on the click itself: a window opened after the
+    // network call is treated as a popup and blocked.
+    const win = window.open('', '_blank', 'width=360,height=600')
+
+    const render = (invoiceNumber: string) => {
+      const numberLine = invoiceNumber
+        ? `<p class="meta">رقم الفاتورة: <span dir="ltr">${invoiceNumber}</span></p>`
+        : ''
+      const html = `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>فاتورة</title>
 <style>
 @page{size:80mm auto;margin:3mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;padding:8px;width:100%;max-width:280px}
 h1{font-size:16px;text-align:center;margin:0 0 4px}
@@ -149,35 +161,29 @@ th,td{padding:4px 2px;border-bottom:1px solid #ddd;text-align:right}
 p.total{font-size:13px;font-weight:bold;text-align:right;margin:8px 0 0;white-space:nowrap}
 </style></head><body>
 <h1>صيدلية عبد الكريم</h1><h1 style="font-size:13px">${receiptTitle}</h1>
-<p class="meta">${formatDateTime(new Date())}</p>
+<p class="meta">${formatDateTime(printedAt)}</p>
+${numberLine}
 <table><thead><tr><th>الصنف</th><th>الكمية</th><th>المبلغ</th></tr></thead>
 <tbody>${rows}</tbody>
 </table>
-<p class="total">الإجمالي: ${getTotal().toFixed(2)} ج.م</p>
+<p class="total">الإجمالي: ${total.toFixed(2)} ج.م</p>
 <p class="meta">${receiptFooter}</p>
 </body></html>`
 
-    void fetch('/api/sales', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${useUserStore.getState().token ?? ''}`,
-      },
-      body: JSON.stringify({
-        total: getTotal(),
-        kind: isReturn ? 'return' : 'sale',
-        items,
-      }),
-    }).catch(() => undefined)
-
-    const win = window.open('', '_blank', 'width=360,height=600')
-    if (win) {
+      if (!win) return
       win.document.write(html)
       win.document.close()
       win.focus()
       win.print()
     }
-    setCart([])
+
+    // The sale is recorded first, so the number on the paper is the number the
+    // record carries. If that fails the receipt still prints, without a number.
+    api
+      .post('/sales', { total, kind: isReturn ? 'return' : 'sale', items })
+      .then((response) => render(String(response.data?.invoice_number ?? '')))
+      .catch(() => render(''))
+      .finally(() => setCart([]))
   }
 
   const bindBarcode = async (product: Product) => {

@@ -1,14 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { OrderService } from '@/server/services/orderService'
+import { findOrderIdByInvoiceNumber, invoiceNumber } from '@/server/services/invoiceNumberService'
 import { supabaseAdmin } from '@/lib/supabase'
 
 const orderService = new OrderService()
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 // Public by design: the order id is an unguessable uuid, and the printed slip
-// carries a QR that reopens this order for the customer without a login.
+// carries a QR that reopens this order for the customer without a login. The
+// number printed on the slip opens the same page, for when it is read out loud.
 export async function GET(_request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const order = await orderService.getOrderById(params.id)
+    const key = decodeURIComponent(params.id)
+    const orderId = UUID.test(key) ? key : await findOrderIdByInvoiceNumber(key)
+    const order = orderId ? await orderService.getOrderById(orderId) : null
     if (!order) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 })
     }
@@ -38,6 +44,7 @@ export async function GET(_request: NextRequest, { params }: { params: { id: str
 
     return NextResponse.json({
       id: order.id,
+      invoice_number: await invoiceNumber('orders', order),
       created_at: order.created_at,
       status: order.status,
       payment_method: order.payment_method,
