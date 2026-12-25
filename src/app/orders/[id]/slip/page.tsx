@@ -84,7 +84,15 @@ export default function OrderSlipPage() {
   const total = order.total_amount || items.reduce((sum, i) => sum + (i.total || 0), 0)
 
   return (
-    <div className="max-w-md mx-auto p-6 bg-white text-gray-900">
+    <div className="slip-sheet max-w-md mx-auto p-6 bg-white text-gray-900">
+      <style>{`
+        @media print {
+          @page { size: A5; margin: 8mm; }
+          header, footer, nav { display: none !important; }
+          body { background: #fff !important; }
+          .slip-sheet { max-width: none; margin: 0; padding: 0; box-shadow: none; }
+        }
+      `}</style>
       <div className="text-center border-b border-dashed border-gray-300 pb-4">
         <h1 className="text-lg font-bold">صيدلية عبد الكريم</h1>
         <p className="text-xs text-gray-500 mt-1">فاتورة طلب</p>

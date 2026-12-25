@@ -152,7 +152,7 @@ tfoot td{font-weight:bold;border:0;padding-top:8px}
 <p class="meta">${formatDateTime(new Date())}</p>
 <table><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
 <tbody>${rows}</tbody>
-<tfoot><tr><td colspan="3">الإجمالي</td><td>${getTotal().toFixed(2)} ج.م</td></tr></tfoot></table>
+<tfoot><tr><td colspan="3">الإجمالي</td><td style="white-space:nowrap">${getTotal().toFixed(2)} ج.م</td></tr></tfoot></table>
 <p class="meta">${receiptFooter}</p>
 </body></html>`
 
