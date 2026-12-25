@@ -146,13 +146,14 @@ h1{font-size:16px;text-align:center;margin:0 0 4px}
 p.meta{font-size:11px;text-align:center;color:#555;margin:0 0 12px}
 table{width:100%;border-collapse:collapse;font-size:11px}
 th,td{padding:4px 2px;border-bottom:1px solid #ddd;text-align:right}
-tfoot td{font-weight:bold;border:0;padding-top:8px}
+p.total{font-size:13px;font-weight:bold;text-align:right;margin:8px 0 0;white-space:nowrap}
 </style></head><body>
 <h1>صيدلية عبد الكريم</h1><h1 style="font-size:13px">${receiptTitle}</h1>
 <p class="meta">${formatDateTime(new Date())}</p>
 <table><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
 <tbody>${rows}</tbody>
-<tfoot><tr><td colspan="3">الإجمالي</td><td style="white-space:nowrap">${getTotal().toFixed(2)} ج.م</td></tr></tfoot></table>
+</table>
+<p class="total">الإجمالي: ${getTotal().toFixed(2)} ج.م</p>
 <p class="meta">${receiptFooter}</p>
 </body></html>`
 
