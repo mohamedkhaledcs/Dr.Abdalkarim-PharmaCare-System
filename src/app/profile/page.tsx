@@ -6,6 +6,7 @@ import { useUserStore } from '@/store/userStore'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import api from '@/services/api'
+import { formatDate, itemCountLabel } from '@/lib/format'
 import { isStaff, roleLabel } from '@/lib/roles'
 import { useUserReady } from '@/lib/useUserReady'
 
@@ -17,7 +18,6 @@ export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState<'profile' | 'orders' | 'notifications'>('profile')
   const [orders, setOrders] = useState<any[]>([])
   const [loadingOrders, setLoadingOrders] = useState(false)
-  const [isPublic, setIsPublic] = useState(true)
   const [saveLoading, setSaveLoading] = useState(false)
 
   // Local storage for fake avatar since backend doesn't support it yet
@@ -320,27 +320,6 @@ export default function ProfilePage() {
                   </div>
                 </div>
 
-                <div className="pt-8 border-t border-gray-100 flex items-center justify-between bg-gray-50/50 p-6 rounded-2xl border">
-                  <div>
-                    <h4 className="font-extrabold text-gray-900 text-[15px]">
-                      الحساب عام للمستخدمين (Public)
-                    </h4>
-                    <p className="text-[12px] font-medium text-gray-500 mt-1 max-w-[300px]">
-                      السماح بعرض اسمك وتقييماتك لباقي مستخدمي المنصة ولتوثيق الشراء. خصوصيتك في
-                      أمان تام.
-                    </p>
-                  </div>
-                  <label className="relative inline-flex items-center cursor-pointer">
-                    <input
-                      type="checkbox"
-                      className="sr-only peer"
-                      checked={isPublic}
-                      onChange={(e) => setIsPublic(e.target.checked)}
-                    />
-                    <div className="w-14 h-7 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary shadow-inner"></div>
-                  </label>
-                </div>
-
                 <div className="pt-6 flex gap-3">
                   <Button
                     type="submit"
@@ -416,12 +395,7 @@ export default function ProfilePage() {
                       <div className="flex justify-between items-start mb-4">
                         <div>
                           <p className="text-xs text-gray-400 font-medium mb-1">
-                            {new Date(o.created_at).toLocaleDateString('ar-EG', {
-                              weekday: 'long',
-                              year: 'numeric',
-                              month: 'long',
-                              day: 'numeric',
-                            })}
+                            {formatDate(o.created_at)}
                           </p>
                           <h4 className="font-black text-gray-900 text-lg">
                             طلب #
@@ -449,7 +423,7 @@ export default function ProfilePage() {
 
                       <div className="pt-4 border-t border-gray-100/60 bg-gray-50/50 rounded-xl p-4 mt-2">
                         <p className="text-xs font-bold text-gray-500 mb-2 border-b border-gray-100 pb-2">
-                          تفاصيل محتويات الطلب ({o.items?.length || 0} منتجات)
+                          تفاصيل محتويات الطلب ({itemCountLabel(o.items?.length || 0)})
                         </p>
                         <div className="space-y-1.5 max-h-32 overflow-auto pr-1">
                           {o.items?.map((item: any, idx: number) => (
