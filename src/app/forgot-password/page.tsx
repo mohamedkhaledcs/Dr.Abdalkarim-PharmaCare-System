@@ -90,9 +90,7 @@ export default function ForgotPasswordPage() {
 
         <div className="w-full max-w-md">
           <div className="mb-10 text-center lg:text-right">
-            <h1 className="text-3xl font-black text-gray-900 mb-3 tracking-tight">
-              كلمة المرور 🔒
-            </h1>
+            <h1 className="text-3xl font-black text-gray-900 mb-3 tracking-tight">كلمة المرور</h1>
             <p className="text-gray-500 font-medium">أدخل بريدك الإلكتروني لإرسال كود الاستعادة.</p>
           </div>
 
@@ -127,7 +125,7 @@ export default function ForgotPasswordPage() {
                   />
                 </svg>
               </div>
-              <h3 className="text-xl font-bold text-gray-900">انتقل لصندوق الوارد 📩</h3>
+              <h3 className="text-xl font-bold text-gray-900">انتقل لصندوق الوارد</h3>
               <p className="text-sm font-medium text-gray-600">
                 لقد أرسلنا كود استعادة ورابط تعيين كلمة المرور إلى البريد الإلكتروني الخاص بك. يرجى
                 المراجعة.

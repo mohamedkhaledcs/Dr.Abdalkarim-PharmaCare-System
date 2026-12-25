@@ -111,11 +111,11 @@ export default function CartPage() {
       }
 
       clearCart()
-      alert('✅ تم إرسال الطلب بنجاح!')
+      alert('تم إرسال الطلب بنجاح')
       router.push('/')
     } catch (error) {
       console.warn('[Cart] Error creating order, attempting WhatsApp instead:', error)
-      alert('❌ حدث خطأ في النظام الداخلي. جاري تحويلك للواتساب...')
+      alert('حدث خطأ في النظام الداخلي. جاري تحويلك للواتساب')
       generateWhatsAppMessage() // Fallback to WhatsApp if system order fails
     } finally {
       setLoading(false)
@@ -124,7 +124,7 @@ export default function CartPage() {
 
   return (
     <div className="max-w-6xl px-4 py-8 mx-auto pb-24">
-      <h1 className="mb-2 text-3xl font-extrabold text-gray-900">🛒 سلة الشراء</h1>
+      <h1 className="mb-2 text-3xl font-extrabold text-gray-900">سلة الشراء</h1>
       <p className="mb-8 text-gray-500 font-medium">لديك {itemCount} منتجات في السلة</p>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
@@ -242,7 +242,7 @@ export default function CartPage() {
             }}
             className="px-5 py-2 mt-6 text-sm font-semibold transition-colors rounded-xl text-red-600 hover:bg-red-50 border border-transparent hover:border-red-100"
           >
-            🗑️ مسح جميع المنتجات
+            مسح جميع المنتجات
           </button>
         </div>
 
@@ -344,7 +344,7 @@ export default function CartPage() {
                 disabled={loading || !userInfo.name || !userInfo.phone || !user}
                 className="w-full py-4 font-bold text-white transition-all rounded-xl bg-primary hover:bg-primary/90 hover:shadow-lg shadow-md"
               >
-                {loading ? '⏳ جاري التنفيذ...' : '✅ تأكيد الطلب من النظام'}
+                {loading ? 'جاري التنفيذ...' : 'تأكيد الطلب من النظام'}
               </Button>
             )}
 

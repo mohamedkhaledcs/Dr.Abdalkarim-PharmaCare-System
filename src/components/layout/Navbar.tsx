@@ -276,7 +276,7 @@ export default function Navbar() {
                 href="/cart"
                 className="flex items-center justify-between px-4 py-3 rounded-xl text-gray-700 font-bold hover:bg-gray-50"
               >
-                <span>🛒 سلة الشراء</span>
+                <span>سلة الشراء</span>
                 {cartTotal > 0 && (
                   <span className="bg-primary text-white text-xs px-2 py-0.5 rounded-full">
                     {cartTotal}
@@ -310,14 +310,14 @@ export default function Navbar() {
                       href="/dashboard"
                       className="flex items-center px-4 py-3 rounded-xl text-primary font-bold hover:bg-primary/5"
                     >
-                      📊 لوحة الإدارة
+                      لوحة الإدارة
                     </Link>
                   )}
                   <Link
                     href="/profile"
                     className="flex items-center px-4 py-3 rounded-xl text-gray-700 font-bold hover:bg-gray-50"
                   >
-                    👤 حسابي
+                    حسابي
                   </Link>
                   <button
                     onClick={() => {

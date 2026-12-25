@@ -502,9 +502,7 @@ export default function ProfilePage() {
 
               <div className="space-y-3">
                 <div className="p-4 bg-primary/5 border border-primary/20 rounded-2xl flex gap-4">
-                  <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
-                    <span className="text-xl">🎉</span>
-                  </div>
+                  <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0"></div>
                   <div>
                     <h4 className="font-bold text-gray-900 text-sm">
                       أهلاً بك في منصة صيدلية عبدالكريم!
