@@ -27,9 +27,9 @@ function mapRow(row: ProductRow): Product {
 }
 
 export class ProductRepository {
-  async findAll(): Promise<Product[]> {
+  async findAll(limit?: number): Promise<Product[]> {
     // Supabase returns at most 1000 rows per request, so page through the table.
-    const pageSize = 1000
+    const pageSize = Math.min(limit ?? 1000, 1000)
     const rows: ProductRow[] = []
 
     for (let from = 0; ; from += pageSize) {
@@ -46,9 +46,10 @@ export class ProductRepository {
       }
       rows.push(...(data ?? []))
       if (!data || data.length < pageSize) break
+      if (limit && rows.length >= limit) break
     }
 
-    return rows.map(mapRow)
+    return rows.slice(0, limit ?? rows.length).map(mapRow)
   }
 
   async findById(id: string): Promise<Product | null> {

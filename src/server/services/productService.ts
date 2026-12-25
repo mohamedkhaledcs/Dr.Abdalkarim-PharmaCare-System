@@ -4,9 +4,8 @@ import { Product } from '@/types'
 const productRepository = new ProductRepository()
 
 export class ProductService {
-  async getAllProducts(): Promise<Product[]> {
-    console.log('[ProductService] Getting all products')
-    const products = await productRepository.findAll()
+  async getAllProducts(limit?: number): Promise<Product[]> {
+    const products = await productRepository.findAll(limit)
     console.log(`[ProductService] Retrieved ${products.length} products`)
     return products
   }

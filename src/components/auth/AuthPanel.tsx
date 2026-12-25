@@ -11,8 +11,17 @@ export default function AuthPanel({ title, subtitle }: { title: string; subtitle
   return (
     <div className="md:w-5/12 bg-green-700 p-10 text-white hidden md:flex flex-col">
       <Link href="/" className="inline-flex items-center gap-3">
-        <span className="bg-white w-11 h-11 rounded-xl flex items-center justify-center shrink-0">
-          <svg viewBox="0 0 24 24" className="w-6 h-6 text-green-700" aria-hidden="true">
+        <span className="bg-white w-12 h-12 rounded-xl flex items-center justify-center shrink-0">
+          <svg
+            viewBox="0 0 24 24"
+            className="w-8 h-8 text-green-700"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <path d="M4.8 11h14.4c0 3.5-3 6.3-7.2 6.3S4.8 14.5 4.8 11z" />
             <path d="M12 17.3v2.2" />
             <path d="M8.4 20.4h7.2" />
