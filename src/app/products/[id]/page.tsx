@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { categoryLabel } from '@/lib/categoryLabels'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { Product } from '@/types'
@@ -111,7 +112,7 @@ export default function ProductPage({ params }: ProductPageProps) {
         <div className="flex flex-col justify-center">
           {product.category && (
             <span className="text-sm font-semibold text-primary/80 mb-3 block">
-              {product.category}
+              {categoryLabel(product.category)}
             </span>
           )}
           <h1 className="text-3xl lg:text-4xl font-extrabold text-gray-900 mb-6 leading-tight">
