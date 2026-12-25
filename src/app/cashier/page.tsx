@@ -141,7 +141,7 @@ export default function CashierPage() {
 
     const html = `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>فاتورة</title>
 <style>
-body{font-family:Arial,sans-serif;padding:16px;width:280px}
+@page{size:80mm auto;margin:3mm}body{font-family:Arial,sans-serif;padding:8px;width:100%;max-width:280px}
 h1{font-size:16px;text-align:center;margin:0 0 4px}
 p.meta{font-size:11px;text-align:center;color:#555;margin:0 0 12px}
 table{width:100%;border-collapse:collapse;font-size:11px}
