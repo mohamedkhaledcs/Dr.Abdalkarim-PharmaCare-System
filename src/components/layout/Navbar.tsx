@@ -22,7 +22,9 @@ const categories = [
 export default function Navbar() {
   const [showMobileMenu, setShowMobileMenu] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const [suggestions, setSuggestions] = useState<{ id: string; name: string; price: number }[]>([])
+  const [suggestions, setSuggestions] = useState<
+    { id: string; name: string; price_box: number; price_strip?: number }[]
+  >([])
   const [showSuggestions, setShowSuggestions] = useState(false)
   const { user, logout } = useUserStore()
   const { items } = useCartStore()
@@ -144,7 +146,7 @@ export default function Navbar() {
                         {item.name}
                       </span>
                       <span className="text-xs text-gray-500 shrink-0">
-                        {formatPrice(item.price)}
+                        {formatPrice(item.price_box)}
                       </span>
                     </button>
                   ))}
