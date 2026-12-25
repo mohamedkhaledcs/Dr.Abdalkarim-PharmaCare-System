@@ -16,6 +16,7 @@ interface SlipItem {
 
 interface SlipOrder {
   id: string
+  invoice_number?: string
   created_at?: string
   phone?: string
   address?: string
@@ -96,8 +97,11 @@ export default function OrderSlipPage() {
       <div className="text-center border-b border-dashed border-gray-300 pb-4">
         <h1 className="text-lg font-bold">صيدلية عبد الكريم</h1>
         <p className="text-xs text-gray-500 mt-1">فاتورة طلب</p>
-        <p className="text-xs text-gray-500 mt-1">
-          رقم الطلب: {order.id.slice(0, 8).toUpperCase()}
+        <p className="text-sm text-gray-700 mt-1">
+          رقم الفاتورة:{' '}
+          <span dir="ltr" className="font-mono font-bold text-gray-900 tracking-wide">
+            {order.invoice_number || order.id.slice(0, 8).toUpperCase()}
+          </span>
         </p>
         {order.created_at && (
           <p className="text-xs text-gray-500">

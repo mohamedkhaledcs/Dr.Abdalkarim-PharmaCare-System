@@ -398,9 +398,9 @@ export default function ProfilePage() {
                             {formatDate(o.created_at)}
                           </p>
                           <h4 className="font-black text-gray-900 text-lg">
-                            طلب #
-                            <span className="font-mono text-primary text-base">
-                              {o.id.substring(0, 8).toUpperCase()}
+                            طلب{' '}
+                            <span dir="ltr" className="font-mono text-primary text-base">
+                              {o.invoice_number || o.id.substring(0, 8).toUpperCase()}
                             </span>
                           </h4>
                         </div>

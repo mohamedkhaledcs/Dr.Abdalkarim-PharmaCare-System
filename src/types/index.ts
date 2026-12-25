@@ -37,6 +37,7 @@ export interface Order {
   address?: string
   phone?: string
   created_at: string
+  invoice_number?: string
   items?: OrderItem[]
 }
 
@@ -53,6 +54,7 @@ export interface Sale {
   id: string
   total: number
   created_at: string
+  invoice_number?: string
 }
 
 export interface Return {
