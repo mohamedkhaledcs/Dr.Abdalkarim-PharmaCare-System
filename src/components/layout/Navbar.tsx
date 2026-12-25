@@ -7,18 +7,7 @@ import { useCartStore } from '@/store/cartStore'
 import { useUserStore } from '@/store/userStore'
 import { formatPrice } from '@/lib/format'
 import PharmacyMark from '@/components/ui/PharmacyMark'
-
-const categories = [
-  { key: 'Pain Relief', label: 'مسكنات وألم' },
-  { key: 'Antibiotics', label: 'مضادات حيوية' },
-  { key: 'Vitamins', label: 'فيتامينات ومكملات' },
-  { key: 'Cardiovascular', label: 'القلب والضغط' },
-  { key: 'Respiratory', label: 'الجهاز التنفسي' },
-  { key: 'Diabetes', label: 'أدوية السكري' },
-  { key: 'Digestive', label: 'الجهاز الهضمي' },
-  { key: 'Skin Care', label: 'العناية بالبشرة' },
-  { key: 'Baby Care', label: 'عناية الطفل' },
-]
+import { categoryList } from '@/lib/categoryLabels'
 
 export default function Navbar() {
   const [showMobileMenu, setShowMobileMenu] = useState(false)
@@ -277,7 +266,7 @@ export default function Navbar() {
 
         <div className="hidden lg:block pb-4">
           <div className="flex items-center justify-center gap-2 text-sm font-medium">
-            {categories.map((category) => (
+            {categoryList.map((category) => (
               <Link
                 key={category.key}
                 href={`/categories/${category.key}`}
@@ -336,7 +325,7 @@ export default function Navbar() {
                 الفئات
               </p>
               <div className="grid grid-cols-2 gap-1 px-2">
-                {categories.map((category) => (
+                {categoryList.map((category) => (
                   <Link
                     key={category.key}
                     href={`/categories/${category.key}`}
