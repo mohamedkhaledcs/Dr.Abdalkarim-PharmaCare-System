@@ -51,3 +51,15 @@ export function itemCountLabel(count: number): string {
   if (count >= 3 && count <= 10) return `${count} منتجات`
   return `${count} منتجاً`
 }
+
+/** The time half of formatDateTime, on its own line where space is tight. */
+export function formatTime(value: string | number | Date | null | undefined): string {
+  if (!value) return ''
+  const date = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  const hours = date.getHours()
+  const minutes = String(date.getMinutes()).padStart(2, '0')
+  const period = hours < 12 ? 'ص' : 'م'
+  const hour12 = hours % 12 === 0 ? 12 : hours % 12
+  return `${hour12}:${minutes} ${period}`
+}

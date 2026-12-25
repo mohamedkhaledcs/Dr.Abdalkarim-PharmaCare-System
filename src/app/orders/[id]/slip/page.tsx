@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
-import { formatDateTime, formatPrice } from '@/lib/format'
+import { formatDate, formatPrice, formatTime } from '@/lib/format'
 import qrcode from '@/vendor/qrcode'
 
 interface SlipItem {
@@ -100,7 +100,9 @@ export default function OrderSlipPage() {
           رقم الطلب: {order.id.slice(0, 8).toUpperCase()}
         </p>
         {order.created_at && (
-          <p className="text-xs text-gray-500">{formatDateTime(order.created_at)}</p>
+          <p className="text-xs text-gray-500">
+            {formatDate(order.created_at)} - {formatTime(order.created_at)}
+          </p>
         )}
       </div>
 
