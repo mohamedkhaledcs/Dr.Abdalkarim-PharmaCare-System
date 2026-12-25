@@ -12,14 +12,11 @@ export async function createOrder(request: NextRequest) {
     console.log('[OrderController] POST /api/orders - Creating new order')
     const body = await request.json()
     console.log('[OrderController] Order data:', body)
-    
+
     const orderData = body.order || { type: 'system' }
     const items = body.items || []
 
-    const newOrder = await orderService.createOrder(
-      { ...orderData, user_id: auth.id },
-      items
-    )
+    const newOrder = await orderService.createOrder({ ...orderData, user_id: auth.id }, items)
 
     if (!newOrder) {
       console.error('[OrderController] Failed to create order')
@@ -41,12 +38,12 @@ export async function getOrder(request: NextRequest, { params }: { params: { id:
   try {
     console.log('[OrderController] GET /api/orders/:id - Getting order:', params.id)
     const order = await orderService.getOrderById(params.id)
-    
+
     if (!order || order.user_id !== auth.id) {
       console.warn('[OrderController] Order not found or unauthorized:', params.id)
       return NextResponse.json({ error: 'Order not found' }, { status: 404 })
     }
-    
+
     return NextResponse.json(order)
   } catch (error) {
     console.error('[OrderController] Error getting order:', error)
@@ -74,20 +71,23 @@ export async function getUserOrders(request: NextRequest) {
   }
 }
 
-export async function updateOrderStatus(request: NextRequest, { params }: { params: { id: string } }) {
+export async function updateOrderStatus(
+  request: NextRequest,
+  { params }: { params: { id: string } }
+) {
   const auth = await roleMiddleware('admin')(request)
   if (auth instanceof NextResponse) return auth
 
   try {
     console.log('[OrderController] PUT /api/orders/:id - Updating order status:', params.id)
     const { status } = await request.json()
-    
+
     const order = await orderService.updateOrderStatus(params.id, status)
     if (!order) {
       console.warn('[OrderController] Order not found for update:', params.id)
       return NextResponse.json({ error: 'Order not found' }, { status: 404 })
     }
-    
+
     console.log('[OrderController] Order status updated:', params.id, 'status:', status)
     return NextResponse.json(order)
   } catch (error) {

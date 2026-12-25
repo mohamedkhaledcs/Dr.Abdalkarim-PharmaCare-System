@@ -7,15 +7,15 @@
     direction: rtl;
     scroll-behavior: smooth;
   }
-  
+
   body {
-    background-color: #F8FAFC;
-    color: #0F172A;
+    background-color: #f8fafc;
+    color: #0f172a;
     font-family: 'Cairo', sans-serif;
   }
 
   ::selection {
-    background-color: #16A34A; /* primary color */
+    background-color: #16a34a; /* primary color */
     color: #ffffff;
   }
 
@@ -29,16 +29,16 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #F1F5F9;
+    background: #f1f5f9;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #16A34A;
+    background: #16a34a;
     border-radius: 4px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #15803D;
+    background: #15803d;
   }
 }
 
@@ -97,10 +97,10 @@
   /* Shimmer animation for skeleton */
   @keyframes shimmer {
     0% {
-      backgroundPosition: 200% 0;
+      backgroundposition: 200% 0;
     }
     100% {
-      backgroundPosition: -200% 0;
+      backgroundposition: -200% 0;
     }
   }
 

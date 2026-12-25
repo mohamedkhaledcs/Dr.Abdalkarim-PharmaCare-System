@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     }
 
     const user = await userRepository.findByEmail(email)
-    
+
     // Always return success to prevent email enumeration attacks
     if (!user) {
       return NextResponse.json({ message: 'إذا كان البريد مسجلاً، سيتم إرسال رابط التعيين له' })
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
 
     // Generate Token
     const token = generateRandomToken()
-    
+
     // Save Token to Local JSON
     let tokens: any = {}
     try {
@@ -41,12 +41,12 @@ export async function POST(request: Request) {
     } catch (e) {
       // File doesn't exist yet, it's fine
     }
-    
+
     tokens[token] = {
       email: user.email,
-      expires: Date.now() + 1000 * 60 * 60 // 1 hour expiry
+      expires: Date.now() + 1000 * 60 * 60, // 1 hour expiry
     }
-    
+
     await fs.mkdir(path.dirname(tokensFilePath), { recursive: true })
     await fs.writeFile(tokensFilePath, JSON.stringify(tokens, null, 2))
 

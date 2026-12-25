@@ -10,7 +10,7 @@ export class OrderService {
   ): Promise<Order | null> {
     try {
       console.log('[OrderService] Creating new order for user:', order.user_id)
-      
+
       const newOrder = await orderRepository.create(order)
       if (!newOrder) {
         console.error('[OrderService] Failed to create order')

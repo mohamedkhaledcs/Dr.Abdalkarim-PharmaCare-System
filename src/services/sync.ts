@@ -6,7 +6,7 @@ export class SyncService {
     try {
       // Sync offline sales to online
       const offlineSales = await indexedDBService.getOfflineSales()
-      
+
       for (const sale of offlineSales) {
         try {
           await api.post('/sales', {

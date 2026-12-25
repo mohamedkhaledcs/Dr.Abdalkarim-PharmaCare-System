@@ -4,9 +4,8 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
 
-console.log('[Supabase] URL:', supabaseUrl)
-console.log('[Supabase] anon key length:', supabaseAnonKey.length)
-console.log('[Supabase] service key length:', supabaseServiceKey.length)
-
+/** Browser/client-side client: respects Row Level Security. */
 export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+
+/** Server-only client used by API routes: bypasses Row Level Security. */
 export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey)

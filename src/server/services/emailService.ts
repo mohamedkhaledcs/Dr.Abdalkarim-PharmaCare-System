@@ -1,24 +1,24 @@
 import nodemailer from 'nodemailer'
 
 interface EmailOptions {
-  to: string;
-  subject: string;
-  html: string;
+  to: string
+  subject: string
+  html: string
 }
 
 class EmailService {
-  private transporter: nodemailer.Transporter | null = null;
-  private isConfigured = false;
+  private transporter: nodemailer.Transporter | null = null
+  private isConfigured = false
 
   constructor() {
-    this.init();
+    this.init()
   }
 
   private init() {
-    const host = process.env.EMAIL_HOST;
-    const port = Number(process.env.EMAIL_PORT) || 587;
-    const user = process.env.EMAIL_USER;
-    const pass = process.env.EMAIL_PASS;
+    const host = process.env.EMAIL_HOST
+    const port = Number(process.env.EMAIL_PORT) || 587
+    const user = process.env.EMAIL_USER
+    const pass = process.env.EMAIL_PASS
 
     if (host && user && pass) {
       this.transporter = nodemailer.createTransport({
@@ -29,23 +29,25 @@ class EmailService {
           user,
           pass,
         },
-      });
-      this.isConfigured = true;
-      console.log('✅ [EmailService] SMTP connection initialized.');
+      })
+      this.isConfigured = true
+      console.log('✅ [EmailService] SMTP connection initialized.')
     } else {
-      console.warn('⚠️ [EmailService] SMTP credentials not fully configured. Operating in dev fallback mode.');
+      console.warn(
+        '⚠️ [EmailService] SMTP credentials not fully configured. Operating in dev fallback mode.'
+      )
     }
   }
 
   async sendEmail(options: EmailOptions): Promise<boolean> {
     if (!this.isConfigured || !this.transporter) {
       if (process.env.NODE_ENV === 'production') {
-        console.error('❌ [EmailService] Failed to send email in PRODUCTION: No SMTP config');
-        return false;
+        console.error('❌ [EmailService] Failed to send email in PRODUCTION: No SMTP config')
+        return false
       }
       // Fallback in dev
-      this.logMockEmail(options);
-      return true;
+      this.logMockEmail(options)
+      return true
     }
 
     try {
@@ -54,31 +56,33 @@ class EmailService {
         to: options.to,
         subject: options.subject,
         html: options.html,
-      });
-      console.log(`✅ [EmailService] Email sent successfully to ${options.to}`);
-      return true;
+      })
+      console.log(`✅ [EmailService] Email sent successfully to ${options.to}`)
+      return true
     } catch (error) {
-      console.error('❌ [EmailService] Failed to send email via SMTP:', error);
+      console.error('❌ [EmailService] Failed to send email via SMTP:', error)
       if (process.env.NODE_ENV !== 'production') {
-        console.log('Falling back to mock email in DEV mode...');
-        this.logMockEmail(options);
-        return true;
+        console.log('Falling back to mock email in DEV mode...')
+        this.logMockEmail(options)
+        return true
       }
-      return false;
+      return false
     }
   }
 
   private logMockEmail(options: EmailOptions) {
-    console.log('\n======================================================');
-    console.log(`📩 [MOCK EMAIL SENT TO]: ${options.to}`);
-    console.log(`SUBJECT: ${options.subject}`);
-    console.log(`CONTENT (HTML): (Open terminal safely to view markup)\n${options.html.substring(0, 300)}...`);
-    console.log('======================================================\n');
+    console.log('\n======================================================')
+    console.log(`📩 [MOCK EMAIL SENT TO]: ${options.to}`)
+    console.log(`SUBJECT: ${options.subject}`)
+    console.log(
+      `CONTENT (HTML): (Open terminal safely to view markup)\n${options.html.substring(0, 300)}...`
+    )
+    console.log('======================================================\n')
   }
 
   async sendPasswordResetEmail(to: string, name: string, token: string): Promise<boolean> {
-    const resetLink = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/reset-password?token=${encodeURIComponent(token)}`;
-    
+    const resetLink = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/reset-password?token=${encodeURIComponent(token)}`
+
     const html = `
       <div dir="rtl" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f9fafb; padding: 40px 20px;">
         <div style="max-width: 500px; margin: 0 auto; background-color: #ffffff; border-radius: 20px; padding: 40px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); border-top: 5px solid #10b981;">
@@ -108,14 +112,14 @@ class EmailService {
           </div>
         </div>
       </div>
-    `;
+    `
 
     return this.sendEmail({
       to,
       subject: '🔐 صيدلية عبدالكريم - استعادة كلمة المرور',
       html,
-    });
+    })
   }
 }
 
-export const emailService = new EmailService();
+export const emailService = new EmailService()

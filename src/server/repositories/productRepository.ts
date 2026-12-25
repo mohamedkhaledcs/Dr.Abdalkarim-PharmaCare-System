@@ -18,7 +18,7 @@ function normalizeProduct(product: Product): Product {
 async function readProductsFromFile(): Promise<Product[]> {
   try {
     const raw = await fs.readFile(productsFilePath, 'utf-8')
-    const data = (JSON.parse(raw) as Product[])
+    const data = JSON.parse(raw) as Product[]
     return data.map(normalizeProduct)
   } catch (error) {
     console.warn('[ProductRepository] products.json cannot be read, using empty list:', error)
@@ -33,7 +33,9 @@ async function writeProductsToFile(products: Product[]): Promise<void> {
 export class ProductRepository {
   async findAll(): Promise<Product[]> {
     const products = await readProductsFromFile()
-    return products.sort((a, b) => (new Date(b.created_at).getTime() - new Date(a.created_at).getTime()))
+    return products.sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    )
   }
 
   async findById(id: string): Promise<Product | null> {
@@ -69,7 +71,12 @@ export class ProductRepository {
       const index = products.findIndex((p) => p.id === id)
       if (index === -1) return null
 
-      const updatedProduct = normalizeProduct({ ...products[index], ...updates, id, created_at: products[index].created_at })
+      const updatedProduct = normalizeProduct({
+        ...products[index],
+        ...updates,
+        id,
+        created_at: products[index].created_at,
+      })
       products[index] = updatedProduct
       await writeProductsToFile(products)
       return updatedProduct

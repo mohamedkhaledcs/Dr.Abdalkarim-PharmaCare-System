@@ -33,9 +33,9 @@ export default function CashierPage() {
 
   useEffect(() => {
     if (searchTerm.length > 0) {
-      const filtered = products.filter(product =>
-        product.name.toLowerCase().includes(searchTerm.toLowerCase())
-      ).slice(0, 5)
+      const filtered = products
+        .filter((product) => product.name.toLowerCase().includes(searchTerm.toLowerCase()))
+        .slice(0, 5)
       setSuggestions(filtered)
     } else {
       setSuggestions([])
@@ -43,7 +43,7 @@ export default function CashierPage() {
   }, [searchTerm, products])
 
   const addToCart = (product: Product, type: 'box' | 'strip') => {
-    const existing = cart.find(item => item.product.id === product.id && item.type === type)
+    const existing = cart.find((item) => item.product.id === product.id && item.type === type)
     if (existing) {
       existing.quantity += 1
       setCart([...cart])
@@ -55,7 +55,7 @@ export default function CashierPage() {
   }
 
   const updateQuantity = (productId: string, type: 'box' | 'strip', quantity: number) => {
-    const item = cart.find(item => item.product.id === productId && item.type === type)
+    const item = cart.find((item) => item.product.id === productId && item.type === type)
     if (item) {
       item.quantity = quantity
       setCart([...cart])
@@ -63,13 +63,14 @@ export default function CashierPage() {
   }
 
   const removeFromCart = (productId: string, type: 'box' | 'strip') => {
-    setCart(cart.filter(item => item.product.id !== productId || item.type !== type))
+    setCart(cart.filter((item) => item.product.id !== productId || item.type !== type))
   }
 
   const getUnitPrice = (item: CartItem) => {
-    const computedStripPrice = item.product.strips_per_box > 0
-      ? Number((item.product.price_box / item.product.strips_per_box).toFixed(2))
-      : item.product.price_strip
+    const computedStripPrice =
+      item.product.strips_per_box > 0
+        ? Number((item.product.price_box / item.product.strips_per_box).toFixed(2))
+        : item.product.price_strip
     return item.type === 'box' ? item.product.price_box : computedStripPrice
   }
 
@@ -84,10 +85,12 @@ export default function CashierPage() {
     const receipt = `
 صيدلية عبد الكريم
 
-${cart.map(item => {
-  const unitPrice = getUnitPrice(item)
-  return `${item.product.name} - ${item.quantity} ${item.type === 'box' ? 'علبة' : 'شريط'} x ${unitPrice} ج.م = ${unitPrice * item.quantity} ج.م`
-}).join('\n')}
+${cart
+  .map((item) => {
+    const unitPrice = getUnitPrice(item)
+    return `${item.product.name} - ${item.quantity} ${item.type === 'box' ? 'علبة' : 'شريط'} x ${unitPrice} ج.م = ${unitPrice * item.quantity} ج.م`
+  })
+  .join('\n')}
 
 الإجمالي: ${getTotal()} ج.م
 
@@ -119,10 +122,7 @@ ${cart.map(item => {
                   <div key={product.id} className="p-2 border-b border-gray-100 last:border-b-0">
                     <div className="font-semibold">{product.name}</div>
                     <div className="flex gap-2 mt-1">
-                      <Button
-                        size="sm"
-                        onClick={() => addToCart(product, 'box')}
-                      >
+                      <Button size="sm" onClick={() => addToCart(product, 'box')}>
                         علبة ({product.price_box} ج.م)
                       </Button>
                       <Button
@@ -149,11 +149,15 @@ ${cart.map(item => {
           ) : (
             <div className="space-y-2 mb-4">
               {cart.map((item, index) => (
-                <div key={index} className="flex justify-between items-center p-2 bg-background rounded-2xl">
+                <div
+                  key={index}
+                  className="flex justify-between items-center p-2 bg-background rounded-2xl"
+                >
                   <div>
                     <div className="font-semibold">{item.product.name}</div>
                     <div className="text-sm text-textSecondary">
-                      {item.type === 'box' ? 'علبة' : 'شريط'} - {getUnitPrice(item)} ج.م (سيولة من العلبة)
+                      {item.type === 'box' ? 'علبة' : 'شريط'} - {getUnitPrice(item)} ج.م (سيولة من
+                      العلبة)
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -161,12 +165,12 @@ ${cart.map(item => {
                       type="number"
                       min="1"
                       value={item.quantity}
-                      onChange={(e) => updateQuantity(item.product.id, item.type, parseInt(e.target.value) || 1)}
+                      onChange={(e) =>
+                        updateQuantity(item.product.id, item.type, parseInt(e.target.value) || 1)
+                      }
                       className="w-16 px-2 py-1 border border-gray-300 rounded-2xl text-center"
                     />
-                    <span className="font-semibold">
-                      {getUnitPrice(item) * item.quantity} ج.م
-                    </span>
+                    <span className="font-semibold">{getUnitPrice(item) * item.quantity} ج.م</span>
                     <button
                       onClick={() => removeFromCart(item.product.id)}
                       className="text-danger hover:text-danger/80"

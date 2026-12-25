@@ -6,10 +6,10 @@ import { Product } from '@/types'
  * Makes it easy to switch between JSON HTTP API and Supabase later
  */
 export interface IProductService {
-  getProducts(): Promise<Product[]>;
-  getProductById(id: string): Promise<Product | null>;
-  searchProducts(query: string): Promise<Product[]>;
-  clearCache(): void;
+  getProducts(): Promise<Product[]>
+  getProductById(id: string): Promise<Product | null>
+  searchProducts(query: string): Promise<Product[]>
+  clearCache(): void
 }
 
 const searchCache = new Map<string, Product[]>()

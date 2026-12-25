@@ -1,0 +1,8 @@
+node_modules
+.next
+out
+public
+*.md
+*.sql
+*.json
+package-lock.json

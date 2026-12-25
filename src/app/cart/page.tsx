@@ -29,8 +29,18 @@ export default function CartPage() {
     return (
       <div className="max-w-4xl px-4 py-12 mx-auto">
         <Card className="py-16 text-center border-dashed border-2 shadow-none border-gray-200">
-          <svg className="w-24 h-24 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.1 5H19M7 13l-1.1 5m10 0h.01M12 2v3m0 18v-3" />
+          <svg
+            className="w-24 h-24 mx-auto mb-4 text-gray-300"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={1.5}
+              d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.1 5H19M7 13l-1.1 5m10 0h.01M12 2v3m0 18v-3"
+            />
           </svg>
           <h1 className="mb-2 text-3xl font-bold text-gray-900">السلة فارغة</h1>
           <p className="mb-8 text-gray-500">لم تضف أي منتجات إلى السلة بعد</p>
@@ -51,9 +61,12 @@ export default function CartPage() {
       return
     }
 
-    const productList = items.map(item => 
-      `🔹 ${item.product.name} - عدد ${item.quantity} (بـ ${(item.product.price_box || 0) * item.quantity} ج.م)`
-    ).join('\n')
+    const productList = items
+      .map(
+        (item) =>
+          `🔹 ${item.product.name} - عدد ${item.quantity} (بـ ${(item.product.price_box || 0) * item.quantity} ج.م)`
+      )
+      .join('\n')
 
     const message = `🏥 طلب جديد من صيدلية عبد الكريم\n\n*المنتجات:*\n${productList}\n\n*الإجمالي:* ${total} ج.م\n\n*بيانات الطلب:*\nالاسم: ${userInfo.name}\nالهاتف: ${cleanedPhone}\nالعنوان: ${userInfo.address}`
 
@@ -76,7 +89,7 @@ export default function CartPage() {
 
     try {
       setLoading(true)
-      const orderItems = items.map(item => ({
+      const orderItems = items.map((item) => ({
         product_id: item.product.id,
         quantity: item.quantity,
       }))
@@ -119,9 +132,11 @@ export default function CartPage() {
         <div className="lg:col-span-2">
           <div className="space-y-4">
             {items.map((item, index) => (
-              <Card key={index} className="p-4 transition-all hover:shadow-lg border border-gray-100 rounded-2xl">
+              <Card
+                key={index}
+                className="p-4 transition-all hover:shadow-lg border border-gray-100 rounded-2xl"
+              >
                 <div className="grid items-center grid-cols-1 gap-4 sm:grid-cols-4">
-                  
                   {/* Product Image */}
                   <div className="relative overflow-hidden bg-gray-50/50 rounded-xl aspect-square sm:aspect-auto sm:h-24 flex items-center justify-center p-2">
                     {item.product.image ? (
@@ -132,16 +147,30 @@ export default function CartPage() {
                         className="object-contain transition-transform hover:scale-110"
                       />
                     ) : (
-                       <svg className="w-10 h-10 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      <svg
+                        className="w-10 h-10 text-gray-300"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="1"
+                          d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                        />
                       </svg>
                     )}
                   </div>
 
                   {/* Product Info */}
                   <div className="sm:col-span-2 space-y-1">
-                    <h3 className="text-[15px] font-bold text-gray-900 line-clamp-2 leading-snug">{item.product.name}</h3>
-                    {item.product.category && <p className="text-xs text-gray-500">{item.product.category}</p>}
+                    <h3 className="text-[15px] font-bold text-gray-900 line-clamp-2 leading-snug">
+                      {item.product.name}
+                    </h3>
+                    {item.product.category && (
+                      <p className="text-xs text-gray-500">{item.product.category}</p>
+                    )}
                     <p className="text-sm font-bold text-primary pt-1">
                       {item.product.price_box} ج.م
                     </p>
@@ -151,7 +180,9 @@ export default function CartPage() {
                   <div className="flex flex-col items-end gap-3">
                     <div className="flex items-center gap-1 bg-gray-50 p-1 rounded-xl border border-gray-100">
                       <button
-                        onClick={() => updateQuantity(item.product.id, Math.max(1, item.quantity - 1))}
+                        onClick={() =>
+                          updateQuantity(item.product.id, Math.max(1, item.quantity - 1))
+                        }
                         className="w-8 h-8 flex items-center justify-center transition-colors bg-white rounded-lg hover:bg-gray-100 text-gray-600 shadow-sm"
                       >
                         −
@@ -160,7 +191,12 @@ export default function CartPage() {
                         type="number"
                         min="1"
                         value={item.quantity}
-                        onChange={(e) => updateQuantity(item.product.id, Math.max(1, parseInt(e.target.value) || 1))}
+                        onChange={(e) =>
+                          updateQuantity(
+                            item.product.id,
+                            Math.max(1, parseInt(e.target.value) || 1)
+                          )
+                        }
                         className="w-12 text-center bg-transparent border-0 focus:ring-0 text-sm font-bold text-gray-900"
                       />
                       <button
@@ -184,7 +220,12 @@ export default function CartPage() {
                     className="p-2 transition-all rounded-lg sm:absolute sm:top-4 sm:left-4 text-gray-400 hover:text-red-600 hover:bg-red-50"
                   >
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                      />
                     </svg>
                   </button>
                 </div>
@@ -223,11 +264,13 @@ export default function CartPage() {
 
             <div className="mb-6 space-y-3">
               <h3 className="mb-3 text-sm font-bold text-gray-900">طريقة إتمام الطلب</h3>
-              <label className={`block p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                orderType === 'whatsapp' 
-                  ? 'border-[#25D366] bg-[#25D366]/5' 
-                  : 'border-gray-100 hover:border-gray-200'
-              }`}>
+              <label
+                className={`block p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                  orderType === 'whatsapp'
+                    ? 'border-[#25D366] bg-[#25D366]/5'
+                    : 'border-gray-100 hover:border-gray-200'
+                }`}
+              >
                 <div className="flex items-center">
                   <input
                     type="radio"
@@ -242,12 +285,14 @@ export default function CartPage() {
                   </div>
                 </div>
               </label>
-              
-              <label className={`block p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                orderType === 'system' 
-                  ? 'border-primary bg-primary/5' 
-                  : 'border-gray-100 hover:border-gray-200'
-              }`}>
+
+              <label
+                className={`block p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                  orderType === 'system'
+                    ? 'border-primary bg-primary/5'
+                    : 'border-gray-100 hover:border-gray-200'
+                }`}
+              >
                 <div className="flex items-center">
                   <input
                     type="radio"

@@ -19,7 +19,10 @@ export async function getUsers(request: NextRequest) {
     return NextResponse.json(users)
   } catch (error) {
     console.error('[UserController] Error fetching users:', error)
-    return NextResponse.json({ error: 'Internal server error', details: String(error) }, { status: 500 })
+    return NextResponse.json(
+      { error: 'Internal server error', details: String(error) },
+      { status: 500 }
+    )
   }
 }
 
