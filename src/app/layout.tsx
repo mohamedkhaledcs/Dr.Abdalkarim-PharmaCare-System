@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="min-h-screen">{children}</main>
         <footer className="bg-textPrimary text-white mt-12">
           <div className="max-w-7xl mx-auto px-4 py-8 text-center">
-            <p>© 2024 صيدلية عبد الكريم. جميع الحقوق محفوظة</p>
+            <p>© {new Date().getFullYear()} صيدلية عبد الكريم. جميع الحقوق محفوظة</p>
           </div>
         </footer>
       </body>

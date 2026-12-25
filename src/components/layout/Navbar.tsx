@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter, usePathname } from 'next/navigation'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useCartStore } from '@/store/cartStore'
 import { useUserStore } from '@/store/userStore'
 
@@ -21,6 +21,8 @@ const categories = [
 export default function Navbar() {
   const [showMobileMenu, setShowMobileMenu] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+  const [suggestions, setSuggestions] = useState<{ id: string; name: string; price: number }[]>([])
+  const [showSuggestions, setShowSuggestions] = useState(false)
   const { user, logout } = useUserStore()
   const { items } = useCartStore()
   const router = useRouter()
@@ -32,8 +34,34 @@ export default function Navbar() {
 
   const cartTotal = items.length
 
+  useEffect(() => {
+    const q = searchQuery.trim()
+    if (q.length < 2) {
+      setSuggestions([])
+      return
+    }
+    let active = true
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/products/search?q=${encodeURIComponent(q)}`)
+        if (!res.ok) return
+        const data = await res.json()
+        if (active) {
+          setSuggestions(Array.isArray(data) ? data.slice(0, 6) : [])
+        }
+      } catch (error) {
+        console.error('Failed to load suggestions', error)
+      }
+    }, 250)
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [searchQuery])
+
   const handleSearch = (e?: React.FormEvent) => {
     if (e) e.preventDefault()
+    setShowSuggestions(false)
     if (searchQuery.trim()) {
       router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`)
     }
@@ -72,7 +100,13 @@ export default function Navbar() {
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value)
+                  setShowSuggestions(true)
+                }}
+                onFocus={() => setShowSuggestions(true)}
+                onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+                autoComplete="off"
                 placeholder="ابحث عن دواء أو منتج..."
                 className="w-full rounded-full border-2 border-gray-100 bg-gray-50/50 pl-24 pr-11 py-2.5 text-sm font-medium focus:outline-none focus:border-primary focus:bg-white transition-all shadow-inner"
               />
@@ -92,6 +126,27 @@ export default function Navbar() {
                   />
                 </svg>
               </div>
+
+              {showSuggestions && suggestions.length > 0 && (
+                <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-100 rounded-2xl shadow-xl overflow-hidden">
+                  {suggestions.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onMouseDown={() => {
+                        setShowSuggestions(false)
+                        router.push(`/products/${item.id}`)
+                      }}
+                      className="w-full flex items-center justify-between gap-3 px-4 py-2.5 text-right hover:bg-gray-50 transition-colors"
+                    >
+                      <span className="text-sm font-medium text-gray-800 truncate">
+                        {item.name}
+                      </span>
+                      <span className="text-xs text-gray-500 shrink-0">{item.price} ج.م</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </form>
           </div>
 
