@@ -6,6 +6,7 @@ import Link from 'next/link'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
+import PharmacyMark from '@/components/ui/PharmacyMark'
 
 export default function ResetPasswordPage() {
   const router = useRouter()
@@ -69,21 +70,7 @@ export default function ResetPasswordPage() {
             className="inline-flex items-center gap-3 text-2xl font-black text-primary hover:opacity-80 transition group"
           >
             <div className="bg-white p-2.5 rounded-2xl shadow-sm border border-primary/10 group-hover:scale-105 transition-transform">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-8 h-8 text-primary"
-              >
-                <path d="M4.8 11h14.4c0 3.5-3 6.3-7.2 6.3S4.8 14.5 4.8 11z" />
-                <path d="M12 17.3v2.2" />
-                <path d="M8.4 20.4h7.2" />
-                <path d="M16.4 20.2c1.6-1.5 1.2-3.3-.6-4.1-1.7-.8-1.8-2.4-.3-3.4 1.6-1 1.7-2.6.3-3.6-1.1-.8-2.6-.7-3.5.3" />
-                <circle cx="12.6" cy="7.2" r="1.15" fill="currentColor" stroke="none" />
-              </svg>
+              <PharmacyMark className="h-8 text-primary w-auto" />
             </div>
             <span className="tracking-tight text-gray-900">صيدلية عبد الكريم</span>
           </Link>

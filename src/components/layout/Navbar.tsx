@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react'
 import { useCartStore } from '@/store/cartStore'
 import { useUserStore } from '@/store/userStore'
 import { formatPrice } from '@/lib/format'
+import PharmacyMark from '@/components/ui/PharmacyMark'
 
 const categories = [
   { key: 'Pain Relief', label: 'مسكنات وألم' },
@@ -79,21 +80,7 @@ export default function Navbar() {
             className="flex flex-shrink-0 items-center gap-3 text-xl font-black text-primary hover:opacity-80 transition group"
           >
             <div className="bg-primary/5 p-2 rounded-xl group-hover:bg-primary/10 transition-colors">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-9 h-9 text-primary"
-              >
-                <path d="M4.8 11h14.4c0 3.5-3 6.3-7.2 6.3S4.8 14.5 4.8 11z" />
-                <path d="M12 17.3v2.2" />
-                <path d="M8.4 20.4h7.2" />
-                <path d="M16.4 20.2c1.6-1.5 1.2-3.3-.6-4.1-1.7-.8-1.8-2.4-.3-3.4 1.6-1 1.7-2.6.3-3.6-1.1-.8-2.6-.7-3.5.3" />
-                <circle cx="12.6" cy="7.2" r="1.15" fill="currentColor" stroke="none" />
-              </svg>
+              <PharmacyMark className="h-9 text-primary w-auto" />
             </div>
             <span className="tracking-tight text-gray-900">صيدلية عبد الكريم</span>
           </Link>
