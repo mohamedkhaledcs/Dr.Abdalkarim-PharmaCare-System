@@ -72,11 +72,16 @@ export default function LoginPage() {
                 strokeLinejoin="round"
                 className="w-8 h-8 text-green-700"
               >
-                <path d="M7 11c0 2.2 2 4 5 4s5-1.8 5-4" />
-                <path d="M12 15v6" />
-                <path d="M9 21h6" />
-                <path d="M12 2v9" />
-                <path d="M9 5c0-1.7 1.3-3 3-3s3 1.3 3 3-1.3 3-3 3-3 1.3-3 3 1.3 3 3 3" />
+                <path d="M4.5 12h15c0 4.1-3.4 7.5-7.5 7.5S4.5 16.1 4.5 12z" fill="currentColor" />
+                <rect
+                  x="12.9"
+                  y="2.6"
+                  width="2.3"
+                  height="9.6"
+                  rx="1.15"
+                  fill="currentColor"
+                  transform="rotate(24 14 7.4)"
+                />
               </svg>
             </div>
             <h2 className="text-2xl font-black text-gray-900">صيدلية عبد الكريم</h2>
