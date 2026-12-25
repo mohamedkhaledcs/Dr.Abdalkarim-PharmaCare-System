@@ -29,3 +29,7 @@ export const categoryLabels: Record<string, string> = {
 export function categoryLabel(key: string): string {
   return categoryLabels[key] || key
 }
+
+export const categoryList: { key: string; label: string }[] = Object.entries(categoryLabels).map(
+  ([key, label]) => ({ key, label })
+)

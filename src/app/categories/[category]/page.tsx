@@ -5,7 +5,6 @@ import { categoryLabel } from '@/lib/categoryLabels'
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { Product } from '@/types'
-import { productService } from '@/services/productService'
 import ProductCard from '@/components/product/ProductCard'
 import ProductCardSkeleton from '@/components/product/ProductCardSkeleton'
 import EmptyState from '@/components/ui/EmptyState'
@@ -17,36 +16,62 @@ interface CategoryPageProps {
 
 export default function CategoryPage({ params }: CategoryPageProps) {
   const [products, setProducts] = useState<Product[]>([])
+  const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const { addItem } = useCartStore()
   const router = useRouter()
 
   const category = decodeURIComponent(params.category)
 
+  const PAGE_SIZE = 24
+
   useEffect(() => {
-    const loadCategoryProducts = async () => {
+    let active = true
+    const loadFirstPage = async () => {
       try {
         setLoading(true)
         setError(null)
-        // Fetch products via abstracted service
-        const allProducts = await productService.getProducts()
-
-        const filtered = allProducts.filter(
-          (product: Product) => product.category?.toLowerCase() === category.toLowerCase()
+        const res = await fetch(
+          `/api/products/category?name=${encodeURIComponent(category)}&limit=${PAGE_SIZE}&offset=0`
         )
-
-        setProducts(filtered)
+        if (!res.ok) throw new Error(`status ${res.status}`)
+        const data = await res.json()
+        if (!active) return
+        setProducts(data.products ?? [])
+        setTotal(data.total ?? 0)
       } catch (err) {
         console.error('[CategoryData] Error loading products:', err)
-        setError('خطأ في تحميل المنتجات لهذه الفئة')
+        if (active) setError('خطأ في تحميل المنتجات لهذه الفئة')
       } finally {
-        setLoading(false)
+        if (active) setLoading(false)
       }
     }
-
-    loadCategoryProducts()
+    setProducts([])
+    setTotal(0)
+    loadFirstPage()
+    return () => {
+      active = false
+    }
   }, [category])
+
+  const loadMore = useCallback(async () => {
+    try {
+      setLoadingMore(true)
+      const res = await fetch(
+        `/api/products/category?name=${encodeURIComponent(category)}&limit=${PAGE_SIZE}&offset=${products.length}`
+      )
+      if (!res.ok) throw new Error(`status ${res.status}`)
+      const data = await res.json()
+      setProducts((prev) => [...prev, ...(data.products ?? [])])
+      setTotal(data.total ?? 0)
+    } catch (err) {
+      console.error('[CategoryData] Error loading more products:', err)
+    } finally {
+      setLoadingMore(false)
+    }
+  }, [category, products.length])
 
   const handleAddToCart = useCallback(
     (product: Product) => {
@@ -63,7 +88,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
             {categoryLabel(category)}
           </h1>
           <p className="text-gray-500 font-medium">
-            {!loading && products.length > 0 && `عدد المنتجات المتاحة: ${products.length}`}
+            {!loading && total > 0 && `عدد المنتجات المتاحة: ${total}`}
           </p>
         </div>
         <button
@@ -106,6 +131,18 @@ export default function CategoryPage({ params }: CategoryPageProps) {
           {products.map((product) => (
             <ProductCard key={product.id} product={product} onAddToCart={handleAddToCart} />
           ))}
+        </div>
+      )}
+
+      {!loading && products.length < total && (
+        <div className="mt-10 flex justify-center">
+          <button
+            onClick={loadMore}
+            disabled={loadingMore}
+            className="rounded-xl border border-gray-200 bg-white px-8 py-3 text-sm font-medium text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50 disabled:opacity-60"
+          >
+            {loadingMore ? 'جارٍ التحميل…' : `عرض المزيد (${total - products.length})`}
+          </button>
         </div>
       )}
     </div>

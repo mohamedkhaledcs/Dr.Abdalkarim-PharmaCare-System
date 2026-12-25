@@ -20,6 +20,14 @@ export class ProductService {
     return productRepository.findByCategory(category)
   }
 
+  async getProductsByCategoryPaged(
+    category: string,
+    limit: number,
+    offset: number
+  ): Promise<{ products: Product[]; total: number }> {
+    return productRepository.findByCategoryPaged(category, limit, offset)
+  }
+
   async createProduct(product: Omit<Product, 'id' | 'created_at'>): Promise<Product | null> {
     console.log(`[ProductService] Creating product: ${product.name}`)
     return productRepository.create(product)

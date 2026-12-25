@@ -74,6 +74,24 @@ export class ProductRepository {
     return (data ?? []).map(mapRow)
   }
 
+  async findByCategoryPaged(
+    category: string,
+    limit: number,
+    offset: number
+  ): Promise<{ products: Product[]; total: number }> {
+    const { data, error, count } = await supabaseAdmin
+      .from(TABLE)
+      .select('*', { count: 'exact' })
+      .ilike('category', category)
+      .order('name', { ascending: true })
+      .range(offset, offset + limit - 1)
+    if (error) {
+      console.error('[ProductRepository] findByCategoryPaged failed:', error.message)
+      return { products: [], total: 0 }
+    }
+    return { products: (data ?? []).map(mapRow), total: count ?? 0 }
+  }
+
   async create(product: Omit<Product, 'id' | 'created_at'>): Promise<Product | null> {
     const { data, error } = await supabaseAdmin
       .from(TABLE)

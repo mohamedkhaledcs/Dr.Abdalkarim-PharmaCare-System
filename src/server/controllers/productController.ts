@@ -24,6 +24,26 @@ export async function getProducts(request: NextRequest) {
   }
 }
 
+export async function getCategoryProducts(request: NextRequest) {
+  try {
+    const params = new URL(request.url).searchParams
+    const name = (params.get('name') ?? '').trim()
+    if (!name) {
+      return NextResponse.json({ products: [], total: 0 })
+    }
+    const limit = Math.min(Math.max(Number(params.get('limit')) || 24, 1), 48)
+    const offset = Math.max(Number(params.get('offset')) || 0, 0)
+    const { products, total } = await productService.getProductsByCategoryPaged(name, limit, offset)
+    return NextResponse.json({ products, total })
+  } catch (error) {
+    console.error('[ProductController] Error fetching category products:', error)
+    return NextResponse.json(
+      { error: 'Internal server error', details: String(error) },
+      { status: 500 }
+    )
+  }
+}
+
 export async function getProduct(request: NextRequest, { params }: { params: { id: string } }) {
   try {
     console.log(`[ProductController] GET /api/products/${params.id}`)

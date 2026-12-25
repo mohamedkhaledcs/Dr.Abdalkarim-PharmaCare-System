@@ -1,18 +1,7 @@
 'use client'
 
 import { useProductStore } from '@/store/productStore'
-
-const categories = [
-  { key: 'Pain Relief', label: 'مسكنات وألم' },
-  { key: 'Antibiotics', label: 'مضادات حيوية' },
-  { key: 'Vitamins', label: 'فيتامينات ومكملات' },
-  { key: 'Cardiovascular', label: 'القلب والضغط' },
-  { key: 'Respiratory', label: 'الجهاز التنفسي' },
-  { key: 'Diabetes', label: 'أدوية السكري' },
-  { key: 'Digestive', label: 'الجهاز الهضمي' },
-  { key: 'Skin Care', label: 'العناية بالبشرة' },
-  { key: 'Baby Care', label: 'عناية الطفل' },
-]
+import { categoryList } from '@/lib/categoryLabels'
 
 export default function CategoryFilter() {
   const selectedCategory = useProductStore((state) => state.selectedCategory)
@@ -42,7 +31,7 @@ export default function CategoryFilter() {
         >
           الكل
         </button>
-        {categories.map((cat) => (
+        {categoryList.map((cat) => (
           <button
             key={cat.key}
             onClick={() => setSelectedCategory(cat.key)}
