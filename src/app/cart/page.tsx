@@ -385,9 +385,12 @@ export default function CartPage() {
             )}
 
             {!user && orderType === 'system' && (
-              <p className="mt-3 text-xs font-semibold text-center text-red-600 bg-red-50 py-2 rounded-lg">
-                يجب تسجيل الدخول لإتمام الطلب من النظام
-              </p>
+              <div className="mt-3 rounded-lg bg-gray-50 py-2 text-center text-xs font-semibold text-gray-600">
+                يجب تسجيل الدخول لإتمام الطلب من النظام.{' '}
+                <Link href="/login" className="text-primary underline">
+                  تسجيل الدخول
+                </Link>
+              </div>
             )}
 
             <Link href="/">

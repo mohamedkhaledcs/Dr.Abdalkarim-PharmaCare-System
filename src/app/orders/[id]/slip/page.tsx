@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { formatPrice } from '@/lib/format'
+import qrcode from '@/vendor/qrcode'
 
 interface SlipItem {
   product_name?: string
@@ -34,6 +35,7 @@ export default function OrderSlipPage() {
   const id = String(params.id)
   const [order, setOrder] = useState<SlipOrder | null>(null)
   const [loading, setLoading] = useState(true)
+  const [qrSvg, setQrSvg] = useState('')
 
   useEffect(() => {
     const load = async () => {
@@ -48,6 +50,19 @@ export default function OrderSlipPage() {
     }
     load()
   }, [id])
+
+  useEffect(() => {
+    if (!order) return
+    try {
+      const url = `${window.location.origin}/orders/${order.id}/slip`
+      const qr = qrcode(0, 'M')
+      qr.addData(url)
+      qr.make()
+      setQrSvg(qr.createSvgTag({ cellSize: 4, margin: 2 }))
+    } catch (error) {
+      console.error('Failed to build QR', error)
+    }
+  }, [order])
 
   if (loading) {
     return <div className="p-10 text-center text-gray-500">جاري التحميل...</div>
@@ -109,13 +124,10 @@ export default function OrderSlipPage() {
       </div>
 
       <div className="mt-6 flex flex-col items-center gap-2">
-        {orderUrl && (
-          <img
-            src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(orderUrl)}`}
-            alt="QR"
-            width={160}
-            height={160}
-          />
+        {qrSvg ? (
+          <div className="[&_svg]:h-40 [&_svg]:w-40" dangerouslySetInnerHTML={{ __html: qrSvg }} />
+        ) : (
+          <p className="text-[10px] text-gray-500">{orderUrl}</p>
         )}
         <p className="text-[10px] text-gray-500 text-center">امسح الرمز لعرض الطلب</p>
       </div>
