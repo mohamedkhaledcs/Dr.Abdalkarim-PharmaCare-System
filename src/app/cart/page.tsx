@@ -7,6 +7,7 @@ import Image from 'next/image'
 import { useCartStore } from '@/store/cartStore'
 import { useUserStore } from '@/store/userStore'
 import { formatPrice } from '@/lib/format'
+import { categoryLabel } from '@/lib/categoryLabels'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import Card from '@/components/ui/Card'
@@ -70,7 +71,7 @@ export default function CartPage() {
       )
       .join('\n')
 
-    const message = `طلب جديد من صيدلية عبد الكريم\n\n*المنتجات:*\n${productList}\n\n*الإجمالي:* ${total} ج.م\n\n*بيانات الطلب:*\nالاسم: ${userInfo.name}\nالهاتف: ${cleanedPhone}\nالعنوان: ${userInfo.address}`
+    const message = `طلب جديد من صيدلية عبد الكريم\n\n*المنتجات:*\n${productList}\n\n*الإجمالي:* ${formatPrice(total)}\n\n*بيانات الطلب:*\nالاسم: ${userInfo.name}\nالهاتف: ${cleanedPhone}\nالعنوان: ${userInfo.address}`
 
     const encodedMessage = encodeURIComponent(message)
     const whatsappUrl = `https://wa.me/201068186019?text=${encodedMessage}`
@@ -130,7 +131,13 @@ export default function CartPage() {
   return (
     <div className="max-w-6xl px-4 py-8 mx-auto pb-24">
       <h1 className="mb-2 text-3xl font-extrabold text-gray-900">سلة الشراء</h1>
-      <p className="mb-8 text-gray-500 font-medium">لديك {itemCount} منتجات في السلة</p>
+      <p className="mb-8 text-gray-500 font-medium">
+        {itemCount === 1
+          ? 'لديك منتج واحد في السلة'
+          : itemCount === 2
+            ? 'لديك منتجان في السلة'
+            : `لديك ${itemCount} منتجات في السلة`}
+      </p>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         {/* Cart Items */}
@@ -174,7 +181,9 @@ export default function CartPage() {
                       {item.product.name}
                     </h3>
                     {item.product.category && (
-                      <p className="text-xs text-gray-500">{item.product.category}</p>
+                      <p className="text-xs text-gray-500">
+                        {categoryLabel(item.product.category)}
+                      </p>
                     )}
                     <p className="text-sm font-bold text-primary pt-1">
                       {formatPrice(item.product.price_box)}
@@ -214,7 +223,7 @@ export default function CartPage() {
                     <div className="text-right">
                       <p className="text-[11px] text-gray-400 font-medium">الإجمالي</p>
                       <p className="text-lg font-bold text-primary">
-                        {(item.product.price_box || 0) * item.quantity} ج.م
+                        {formatPrice((item.product.price_box || 0) * item.quantity)}
                       </p>
                     </div>
                   </div>
