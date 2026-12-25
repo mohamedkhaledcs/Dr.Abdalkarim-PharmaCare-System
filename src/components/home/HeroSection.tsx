@@ -35,10 +35,7 @@ export default function HeroSection() {
     <section className="bg-white border-b border-gray-100 pt-10 pb-16 px-4">
       <div className="max-w-4xl mx-auto text-center space-y-6">
         <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-gray-900 leading-tight">
-          ابحث عن أدويتك <br className="md:hidden" />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-primary">
-            بكل سهولة
-          </span>
+          ابحث عن أدويتك بكل سهولة
         </h1>
         <p className="text-base md:text-lg text-gray-500 max-w-2xl mx-auto pb-4">
           تصفح منتجاتنا، راجع المخزون، وأضف لعربتك من صيدلية عبد الكريم بسرعة وأمان.

@@ -130,7 +130,7 @@ export default function ProfilePage() {
               htmlFor="avatarUpload"
               className="relative w-28 h-28 mx-auto mb-4 group cursor-pointer block"
             >
-              <div className="w-28 h-28 bg-gradient-to-tr from-primary/20 to-primary/5 text-primary rounded-full flex items-center justify-center border-[4px] border-white shadow-lg overflow-hidden transition-transform group-hover:scale-105">
+              <div className="w-28 h-28 bg-primary/10 text-primary rounded-full flex items-center justify-center border-[4px] border-white shadow-lg overflow-hidden transition-transform group-hover:scale-105">
                 {avatar ? (
                   <img src={avatar} alt="Avatar" className="w-full h-full object-cover" />
                 ) : (
