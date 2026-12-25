@@ -40,6 +40,7 @@ export default function DashboardPage() {
   )
   const [activeSubTab, setActiveSubTab] = useState<'list' | 'add' | 'edit'>('list')
   const [products, setProducts] = useState<Product[]>([])
+  const [totalProducts, setTotalProducts] = useState(0)
   const [users, setUsers] = useState<User[]>([])
   const [orders, setOrders] = useState<Order[]>([])
   const [sales, setSales] = useState<
@@ -93,8 +94,10 @@ export default function DashboardPage() {
       setError(null)
       try {
         if (activeTab === 'products') {
-          const res = await api.get('/products')
+          const res = await api.get('/products?limit=200')
           setProducts(res.data)
+          const count = await api.get('/products/count').catch(() => null)
+          if (count?.data?.total) setTotalProducts(count.data.total)
         } else if (activeTab === 'users') {
           const res = await api.get('/users')
           setUsers(res.data)
@@ -148,7 +151,7 @@ export default function DashboardPage() {
         stock: 0,
         image: '',
       })
-      const updated = await api.get('/products')
+      const updated = await api.get('/products?limit=200')
       setProducts(updated.data)
     } catch (err: any) {
       console.error('[Dashboard] Save product error', err)
@@ -373,6 +376,10 @@ export default function DashboardPage() {
               إضافة منتج
             </Button>
           </div>
+
+          <p className="text-xs text-gray-500 mb-4">
+            تعرض القائمة أحدث 200 منتج. استخدم البحث للوصول إلى بقية المخزون.
+          </p>
 
           {activeSubTab === 'list' && (
             <div className="bg-white rounded-3xl shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-gray-100 overflow-hidden">
@@ -860,7 +867,9 @@ export default function DashboardPage() {
           <h2 className="text-xl font-bold mb-4">التقارير</h2>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <Card className="p-4 text-center">
-              <h3 className="text-2xl font-bold text-primary">{products.length}</h3>
+              <h3 className="text-2xl font-bold text-primary">
+                {totalProducts || products.length}
+              </h3>
               <p>إجمالي المنتجات</p>
             </Card>
             <Card className="p-4 text-center">
