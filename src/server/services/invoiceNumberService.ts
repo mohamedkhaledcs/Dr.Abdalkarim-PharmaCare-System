@@ -41,7 +41,7 @@ export async function invoiceNumbers(
     else byDay.set(key, [row])
   }
 
-  const days = [...byDay.keys()].sort().reverse().slice(0, MAX_DAYS_PER_CALL)
+  const days = Array.from(byDay.keys()).sort().reverse().slice(0, MAX_DAYS_PER_CALL)
 
   for (const day of days) {
     const group = byDay.get(day) ?? []
@@ -107,8 +107,9 @@ export async function findOrderIdByInvoiceNumber(value: string): Promise<string 
 
   const wanted = formatInvoiceNumber(parsed.at, parsed.counter)
   const numbers = await invoiceNumbers('orders', (data ?? []) as InvoiceRow[])
-  for (const [id, number] of numbers) {
-    if (number === wanted) return id
-  }
-  return null
+  let found: string | null = null
+  numbers.forEach((number, id) => {
+    if (!found && number === wanted) found = id
+  })
+  return found
 }
