@@ -8,6 +8,7 @@ import { useUserStore } from '@/store/userStore'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import api from '@/services/api'
+import PharmacyMark from '@/components/ui/PharmacyMark'
 
 export default function LoginPage() {
   const [formData, setFormData] = useState({
@@ -63,21 +64,7 @@ export default function LoginPage() {
         <div className="md:w-7/12 p-8 sm:p-12 md:p-16 flex flex-col justify-center bg-white relative z-10 text-right">
           <div className="md:hidden flex items-center justify-center gap-3 mb-8 pb-8 border-b border-gray-100">
             <div className="bg-green-50 p-3 rounded-2xl">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-8 h-8 text-green-700"
-              >
-                <path d="M4.8 11h14.4c0 3.5-3 6.3-7.2 6.3S4.8 14.5 4.8 11z" />
-                <path d="M12 17.3v2.2" />
-                <path d="M8.4 20.4h7.2" />
-                <path d="M16.4 20.2c1.6-1.5 1.2-3.3-.6-4.1-1.7-.8-1.8-2.4-.3-3.4 1.6-1 1.7-2.6.3-3.6-1.1-.8-2.6-.7-3.5.3" />
-                <circle cx="12.6" cy="7.2" r="1.15" fill="currentColor" stroke="none" />
-              </svg>
+              <PharmacyMark className="h-8 text-green-700 w-auto" />
             </div>
             <h2 className="text-2xl font-black text-gray-900">صيدلية عبد الكريم</h2>
           </div>
