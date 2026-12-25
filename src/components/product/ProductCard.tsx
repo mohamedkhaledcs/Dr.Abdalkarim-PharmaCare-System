@@ -11,8 +11,9 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product, searchQuery, onAddToCart }: ProductCardProps) {
+  const stockKnown = product.stock_known !== false
   const isOutOfStock = product.stock === 0
-  const isLimited = product.stock > 0 && product.stock <= 10
+  const isLimited = stockKnown && product.stock > 0 && product.stock <= 10
   const discount = false // Add calculation here if needed later
 
   return (
@@ -91,11 +92,17 @@ export default function ProductCard({ product, searchQuery, onAddToCart }: Produ
               </p>
             )}
 
-            {product.stock > 0 && (
+            {stockKnown && product.stock > 0 ? (
               <p className="text-[11px] text-gray-400 mt-1">
                 المخزون المتوفر:{' '}
                 <span className="font-medium text-gray-700">{product.stock} علبة</span>
               </p>
+            ) : (
+              !isOutOfStock && (
+                <p className="text-[11px] text-gray-500 mt-1">
+                  متوفر <span className="text-gray-400">(الكمية في الصيدلية)</span>
+                </p>
+              )
             )}
           </div>
 

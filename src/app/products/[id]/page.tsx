@@ -68,6 +68,7 @@ export default function ProductPage({ params }: ProductPageProps) {
   }
 
   const price = product.price_box || 0
+  const stockKnown = product.stock_known !== false
   const isOutOfStock = product.stock === 0
 
   return (
@@ -138,6 +139,17 @@ export default function ProductPage({ params }: ProductPageProps) {
                 </span>
               </div>
             )}
+
+            <div className="flex items-center justify-between mb-6 pb-6 border-b border-gray-100">
+              <span className="text-sm text-gray-500 font-medium">الحالة</span>
+              <span className="text-sm font-semibold text-gray-800">
+                {stockKnown && product.stock > 0
+                  ? `متوفر (${product.stock} علبة)`
+                  : isOutOfStock
+                    ? 'غير متوفر'
+                    : 'متوفر في الصيدلية'}
+              </span>
+            </div>
 
             <div className="flex items-center gap-4 mb-6">
               <label className="text-sm font-medium text-gray-700 w-16">الكمية:</label>
