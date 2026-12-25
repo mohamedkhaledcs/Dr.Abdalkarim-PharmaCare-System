@@ -24,6 +24,7 @@ export interface Product {
   /** false when the source gives no real quantity, so the UI shows availability only */
   stock_known?: boolean
   image?: string
+  barcode?: string
   created_at: string
 }
 
