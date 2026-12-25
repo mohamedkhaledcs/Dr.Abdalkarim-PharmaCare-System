@@ -32,14 +32,29 @@ export default function CashierPage() {
   }, [])
 
   useEffect(() => {
-    if (searchTerm.length > 0) {
-      const filtered = products
-        .filter((product) => product.name.toLowerCase().includes(searchTerm.toLowerCase()))
-        .slice(0, 5)
-      setSuggestions(filtered)
-    } else {
+    const term = searchTerm.trim()
+    if (!term) {
       setSuggestions([])
+      return
     }
+
+    // A barcode scanner types the code and presses enter. Digits only, six or more.
+    if (/^\d{6,}$/.test(term)) {
+      const scanned = products.find((product) => product.barcode === term)
+      if (scanned) {
+        addToCart(scanned, 'box')
+        return
+      }
+    }
+
+    const filtered = products
+      .filter(
+        (product) =>
+          product.name.toLowerCase().includes(term.toLowerCase()) ||
+          (product.barcode ? product.barcode.includes(term) : false)
+      )
+      .slice(0, 5)
+    setSuggestions(filtered)
   }, [searchTerm, products])
 
   const addToCart = (product: Product, type: 'box' | 'strip') => {
@@ -107,6 +122,12 @@ tfoot td{font-weight:bold;border:0;padding-top:8px}
 <p class="meta">تشرفنا بزيارتكم</p>
 </body></html>`
 
+    void fetch('/api/sales', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ total: getTotal(), items: cart.length }),
+    }).catch(() => undefined)
+
     const win = window.open('', '_blank', 'width=360,height=600')
     if (win) {
       win.document.write(html)
@@ -123,6 +144,10 @@ tfoot td{font-weight:bold;border:0;padding-top:8px}
         {/* Search and Add Section */}
         <div className="bg-surface p-6 rounded-2xl">
           <h2 className="text-xl font-bold mb-4">البحث والإضافة</h2>
+
+          <p className="text-xs text-gray-500 mb-2">
+            امسح الباركود بالماسح الضوئي أو اكتب اسم الدواء، ثم اختر العلبة أو الشريط.
+          </p>
 
           <div className="relative mb-4">
             <Input

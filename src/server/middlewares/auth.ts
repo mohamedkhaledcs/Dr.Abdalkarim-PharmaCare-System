@@ -22,7 +22,8 @@ export function roleMiddleware(requiredRole: string) {
     const payload = await authMiddleware(request)
     if (payload instanceof NextResponse) return payload
 
-    if (payload.role !== requiredRole && payload.role !== 'admin') {
+    const isSuper = payload.role === 'super_admin'
+    if (payload.role !== requiredRole && payload.role !== 'admin' && !isSuper) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 

@@ -1,114 +1,165 @@
-import fs from 'fs/promises'
-import path from 'path'
-import { v4 as uuidv4 } from 'uuid'
+import { supabaseAdmin } from '@/lib/supabase'
 import { Product } from '@/types'
 
-const productsFilePath = path.resolve(process.cwd(), 'data', 'products.json')
+const TABLE = 'products'
 
-function normalizeProduct(product: Product): Product {
-  if (product.strips_per_box > 0) {
-    const computedStripPrice = Number((product.price_box / product.strips_per_box).toFixed(2))
-    if (Math.abs(computedStripPrice - product.price_strip) > 0.01) {
-      product.price_strip = computedStripPrice
-    }
+type ProductRow = Record<string, unknown>
+
+function mapRow(row: ProductRow): Product {
+  return {
+    id: String(row.id),
+    name: String(row.name ?? ''),
+    description: String(row.description ?? ''),
+    usage: String(row.usage ?? ''),
+    dosage: String(row.dosage ?? ''),
+    side_effects: String(row.side_effects ?? ''),
+    warnings: String(row.warnings ?? ''),
+    category: String(row.category ?? 'Other'),
+    price_box: Number(row.price_box ?? 0),
+    price_strip: Number(row.price_strip ?? 0),
+    strips_per_box: Number(row.strips_per_box ?? 1),
+    stock: Number(row.stock ?? 0),
+    stock_known: false,
+    image: String(row.image ?? ''),
+    barcode: row.barcode ? String(row.barcode) : undefined,
+    created_at: String(row.created_at ?? new Date().toISOString()),
   }
-  return product
-}
-
-async function readProductsFromFile(): Promise<Product[]> {
-  try {
-    const raw = await fs.readFile(productsFilePath, 'utf-8')
-    const data = JSON.parse(raw) as Product[]
-    return data.map(normalizeProduct)
-  } catch (error) {
-    console.warn('[ProductRepository] products.json cannot be read, using empty list:', error)
-    return []
-  }
-}
-
-async function writeProductsToFile(products: Product[]): Promise<void> {
-  await fs.writeFile(productsFilePath, JSON.stringify(products, null, 2), 'utf-8')
 }
 
 export class ProductRepository {
   async findAll(): Promise<Product[]> {
-    const products = await readProductsFromFile()
-    return products.sort(
-      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-    )
+    // Supabase returns at most 1000 rows per request, so page through the table.
+    const pageSize = 1000
+    const rows: ProductRow[] = []
+
+    for (let from = 0; ; from += pageSize) {
+      const { data, error } = await supabaseAdmin
+        .from(TABLE)
+        .select('*')
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: true })
+        .range(from, from + pageSize - 1)
+
+      if (error) {
+        console.error('[ProductRepository] findAll failed:', error.message)
+        break
+      }
+      rows.push(...(data ?? []))
+      if (!data || data.length < pageSize) break
+    }
+
+    return rows.map(mapRow)
   }
 
   async findById(id: string): Promise<Product | null> {
-    const products = await readProductsFromFile()
-    return products.find((p) => p.id === id) ?? null
+    const { data, error } = await supabaseAdmin.from(TABLE).select('*').eq('id', id).maybeSingle()
+    if (error) {
+      console.error('[ProductRepository] findById failed:', error.message)
+      return null
+    }
+    return data ? mapRow(data) : null
   }
 
   async findByCategory(category: string): Promise<Product[]> {
-    const products = await readProductsFromFile()
-    return products.filter((p) => p.category.toLowerCase() === category.toLowerCase())
+    const { data, error } = await supabaseAdmin
+      .from(TABLE)
+      .select('*')
+      .ilike('category', category)
+      .limit(1000)
+    if (error) {
+      console.error('[ProductRepository] findByCategory failed:', error.message)
+      return []
+    }
+    return (data ?? []).map(mapRow)
   }
 
   async create(product: Omit<Product, 'id' | 'created_at'>): Promise<Product | null> {
-    try {
-      const products = await readProductsFromFile()
-      const newProduct: Product = normalizeProduct({
-        ...product,
-        id: uuidv4(),
-        created_at: new Date().toISOString(),
+    const { data, error } = await supabaseAdmin
+      .from(TABLE)
+      .insert({
+        name: product.name,
+        description: product.description ?? '',
+        usage: product.usage ?? '',
+        dosage: product.dosage ?? '',
+        side_effects: product.side_effects ?? '',
+        warnings: product.warnings ?? '',
+        category: product.category || 'Other',
+        price_box: product.price_box ?? 0,
+        price_strip: product.price_strip ?? 0,
+        strips_per_box: product.strips_per_box ?? 1,
+        stock: product.stock ?? 0,
+        image: product.image ?? '',
       })
-      products.unshift(newProduct)
-      await writeProductsToFile(products)
-      return newProduct
-    } catch (error) {
-      console.error('[ProductRepository] Error creating product:', error)
+      .select()
+      .single()
+
+    if (error) {
+      console.error('[ProductRepository] create failed:', error.message)
       return null
     }
+    return data ? mapRow(data) : null
   }
 
   async update(id: string, updates: Partial<Product>): Promise<Product | null> {
-    try {
-      const products = await readProductsFromFile()
-      const index = products.findIndex((p) => p.id === id)
-      if (index === -1) return null
+    const payload: Record<string, unknown> = {}
+    const fields: (keyof Product)[] = [
+      'name',
+      'description',
+      'usage',
+      'dosage',
+      'side_effects',
+      'warnings',
+      'category',
+      'price_box',
+      'price_strip',
+      'strips_per_box',
+      'stock',
+      'image',
+    ]
+    for (const field of fields) {
+      if (updates[field] !== undefined) payload[field] = updates[field]
+    }
 
-      const updatedProduct = normalizeProduct({
-        ...products[index],
-        ...updates,
-        id,
-        created_at: products[index].created_at,
-      })
-      products[index] = updatedProduct
-      await writeProductsToFile(products)
-      return updatedProduct
-    } catch (error) {
-      console.error('[ProductRepository] Error updating product:', error)
+    const { data, error } = await supabaseAdmin
+      .from(TABLE)
+      .update(payload)
+      .eq('id', id)
+      .select()
+      .maybeSingle()
+
+    if (error) {
+      console.error('[ProductRepository] update failed:', error.message)
       return null
     }
+    return data ? mapRow(data) : null
   }
 
   async delete(id: string): Promise<boolean> {
-    try {
-      const products = await readProductsFromFile()
-      const remaining = products.filter((p) => p.id !== id)
-      if (remaining.length === products.length) return false
-      await writeProductsToFile(remaining)
-      return true
-    } catch (error) {
-      console.error('[ProductRepository] Error deleting product:', error)
+    const { error } = await supabaseAdmin.from(TABLE).delete().eq('id', id)
+    if (error) {
+      console.error('[ProductRepository] delete failed:', error.message)
       return false
     }
+    return true
   }
 
   async search(query: string): Promise<Product[]> {
-    const products = await readProductsFromFile()
-    const term = query.trim().toLowerCase()
-    if (!term) return products
-    return products.filter((product) => {
-      return (
-        product.name.toLowerCase().includes(term) ||
-        product.description?.toLowerCase().includes(term) ||
-        product.category.toLowerCase().includes(term)
+    const term = query.trim()
+    if (!term) return this.findAll()
+    const { data, error } = await supabaseAdmin
+      .from(TABLE)
+      .select('*')
+      .or(
+        `name.ilike.%${term}%,description.ilike.%${term}%,category.ilike.%${term}%,barcode.eq.${term}`
       )
-    })
+      .limit(500)
+
+    if (error) {
+      console.error('[ProductRepository] search failed:', error.message)
+      return []
+    }
+    return (data ?? []).map(mapRow)
   }
 }
+
+export const productRepository = new ProductRepository()

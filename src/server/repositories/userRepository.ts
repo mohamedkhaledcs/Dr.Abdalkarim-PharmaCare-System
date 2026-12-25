@@ -1,92 +1,112 @@
-import fs from 'fs/promises'
-import path from 'path'
-import { v4 as uuidv4 } from 'uuid'
+import { supabaseAdmin } from '@/lib/supabase'
 import { User } from '@/types'
 
-const usersFilePath = path.resolve(process.cwd(), 'data', 'users.json')
+const TABLE = 'users'
 
-type UserWithPassword = User & { password?: string }
+type UserRow = Record<string, unknown>
 
-async function readUsersFromFile(): Promise<{ users: UserWithPassword[] }> {
-  try {
-    const raw = await fs.readFile(usersFilePath, 'utf-8')
-    return JSON.parse(raw)
-  } catch (error) {
-    return { users: [] }
+function mapRow(row: UserRow): User {
+  return {
+    id: String(row.id),
+    name: String(row.name ?? ''),
+    email: String(row.email ?? ''),
+    phone: row.phone ? String(row.phone) : undefined,
+    role: (row.role as User['role']) ?? 'user',
+    created_at: String(row.created_at ?? new Date().toISOString()),
   }
-}
-
-async function writeUsersToFile(data: { users: UserWithPassword[] }): Promise<void> {
-  await fs.mkdir(path.dirname(usersFilePath), { recursive: true })
-  await fs.writeFile(usersFilePath, JSON.stringify(data, null, 2), 'utf-8')
 }
 
 export class UserRepository {
   async findAll(): Promise<User[]> {
-    const db = await readUsersFromFile()
-    return db.users.map(({ password, ...rest }) => rest)
+    const { data, error } = await supabaseAdmin
+      .from(TABLE)
+      .select('id, name, email, phone, role, created_at')
+      .order('created_at', { ascending: false })
+      .limit(1000)
+    if (error) {
+      console.error('[UserRepository] findAll failed:', error.message)
+      return []
+    }
+    return (data ?? []).map(mapRow)
   }
 
   async findByEmail(email: string): Promise<(User & { password: string }) | null> {
-    const db = await readUsersFromFile()
-    const user = db.users.find((u) => u.email === email)
-    if (!user || (!user.password && user.password !== '')) return null
-    return user as User & { password: string }
+    const { data, error } = await supabaseAdmin
+      .from(TABLE)
+      .select('*')
+      .ilike('email', email)
+      .maybeSingle()
+    if (error) {
+      console.error('[UserRepository] findByEmail failed:', error.message)
+      return null
+    }
+    if (!data) return null
+    return { ...mapRow(data), password: String(data.password ?? '') }
   }
 
   async findById(id: string): Promise<User | null> {
-    const db = await readUsersFromFile()
-    const user = db.users.find((u) => u.id === id)
-    if (!user) return null
-    const { password, ...rest } = user
-    return rest
+    const { data, error } = await supabaseAdmin.from(TABLE).select('*').eq('id', id).maybeSingle()
+    if (error) {
+      console.error('[UserRepository] findById failed:', error.message)
+      return null
+    }
+    return data ? mapRow(data) : null
   }
 
   async create(
     user: Omit<User, 'id' | 'created_at'> & { password: string }
   ): Promise<(User & { password: string }) | null> {
-    try {
-      const db = await readUsersFromFile()
-      const newUser: UserWithPassword = {
-        ...user,
-        id: uuidv4(),
-        created_at: new Date().toISOString(),
-      }
-      db.users.unshift(newUser)
-      await writeUsersToFile(db)
-      return newUser as User & { password: string }
-    } catch (e) {
+    const { data, error } = await supabaseAdmin
+      .from(TABLE)
+      .insert({
+        name: user.name,
+        email: user.email.toLowerCase(),
+        phone: user.phone ?? null,
+        password: user.password,
+        role: user.role ?? 'user',
+      })
+      .select()
+      .single()
+
+    if (error) {
+      console.error('[UserRepository] create failed:', error.message)
       return null
     }
+    return data ? { ...mapRow(data), password: String(data.password ?? '') } : null
   }
 
-  async update(id: string, updates: Partial<User>): Promise<User | null> {
-    const db = await readUsersFromFile()
-    const index = db.users.findIndex((u) => u.id === id)
-    if (index === -1) return null
+  async update(id: string, updates: Partial<User> & { password?: string }): Promise<User | null> {
+    const payload: Record<string, unknown> = {}
+    for (const field of ['name', 'email', 'phone', 'role', 'password'] as const) {
+      if (updates[field] !== undefined) payload[field] = updates[field]
+    }
 
-    db.users[index] = { ...db.users[index], ...updates }
-    await writeUsersToFile(db)
+    const { data, error } = await supabaseAdmin
+      .from(TABLE)
+      .update(payload)
+      .eq('id', id)
+      .select()
+      .maybeSingle()
 
-    const { password, ...rest } = db.users[index]
-    return rest
+    if (error) {
+      console.error('[UserRepository] update failed:', error.message)
+      return null
+    }
+    return data ? mapRow(data) : null
   }
 
   async delete(id: string): Promise<boolean> {
-    const db = await readUsersFromFile()
-    const initialLength = db.users.length
-    db.users = db.users.filter((u) => u.id !== id)
-
-    if (db.users.length < initialLength) {
-      await writeUsersToFile(db)
-      return true
+    const { error } = await supabaseAdmin.from(TABLE).delete().eq('id', id)
+    if (error) {
+      console.error('[UserRepository] delete failed:', error.message)
+      return false
     }
-    return false
+    return true
   }
 
-  async findByRole(role: 'admin' | 'cashier' | 'user'): Promise<User[]> {
-    const db = await readUsersFromFile()
-    const users = db.users.filter((u) => u.role === role)
-    return users.map(({ password, ...rest }) => rest)
+  async findByRole(role: 'admin' | 'super_admin' | 'cashier' | 'user'): Promise<User[]> {
+    const { data, error } = await supabaseAdmin.from(TABLE).select('*').eq('role', role)
+    if (error) return []
+    return (data ?? []).map(mapRow)
   }
 }
