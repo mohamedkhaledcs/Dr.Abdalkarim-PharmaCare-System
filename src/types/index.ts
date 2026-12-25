@@ -21,6 +21,8 @@ export interface Product {
   price_strip: number
   strips_per_box: number
   stock: number
+  /** false when the source gives no real quantity, so the UI shows availability only */
+  stock_known?: boolean
   image?: string
   created_at: string
 }
