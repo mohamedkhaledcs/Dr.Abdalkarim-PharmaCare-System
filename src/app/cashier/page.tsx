@@ -126,7 +126,7 @@ export default function CashierPage() {
       .map((item) => {
         const unitPrice = getUnitPrice(item)
         const unit = item.type === 'box' ? 'علبة' : 'شريط'
-        return `<tr><td>${item.product.name}</td><td>${item.quantity} ${unit}</td><td>${unitPrice}</td><td>${(unitPrice * item.quantity).toFixed(2)}</td></tr>`
+        return `<tr><td>${item.product.name}</td><td>${item.quantity} ${unit}</td><td>${(unitPrice * item.quantity).toFixed(2)}</td></tr>`
       })
       .join('')
 
@@ -150,7 +150,7 @@ p.total{font-size:13px;font-weight:bold;text-align:right;margin:8px 0 0;white-sp
 </style></head><body>
 <h1>صيدلية عبد الكريم</h1><h1 style="font-size:13px">${receiptTitle}</h1>
 <p class="meta">${formatDateTime(new Date())}</p>
-<table><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
+<table><thead><tr><th>الصنف</th><th>الكمية</th><th>الإجمالي</th></tr></thead>
 <tbody>${rows}</tbody>
 </table>
 <p class="total">الإجمالي: ${getTotal().toFixed(2)} ج.م</p>
