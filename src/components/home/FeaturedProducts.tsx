@@ -29,8 +29,8 @@ export default function FeaturedProducts() {
   return (
     <section>
       <div className="flex items-center justify-between mb-8">
-        <h2 className="text-2xl font-bold tracking-tight text-gray-900">الأكثر مبيعاً</h2>
-        <span className="text-sm text-gray-500 font-medium">مختارة لك</span>
+        <h2 className="text-2xl font-bold tracking-tight text-gray-900">أحدث المنتجات</h2>
+        <span className="text-sm text-gray-500 font-medium">من المخزون</span>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
@@ -39,9 +39,7 @@ export default function FeaturedProducts() {
             <ProductCardSkeleton key={`featured-skeleton-${i}`} />
           ))
         ) : featuredProducts.length === 0 ? (
-          <p className="col-span-full text-center text-gray-400 py-12">
-            لا توجد منتجات مميزة حاليا
-          </p>
+          <p className="col-span-full text-center text-gray-400 py-12">لا توجد منتجات حالياً</p>
         ) : (
           featuredProducts.map((product) => (
             <ProductCard key={product.id} product={product} onAddToCart={handleAddToCart} />
