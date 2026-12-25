@@ -3,6 +3,7 @@ import { Product } from '@/types'
 import Button from '@/components/ui/Button'
 import { HighlightText } from '@/components/ui/HighlightText'
 import { categoryLabel } from '@/lib/categoryLabels'
+import { formatPrice } from '@/lib/format'
 
 interface ProductCardProps {
   product: Product
@@ -68,17 +69,16 @@ export default function ProductCard({ product, searchQuery, onAddToCart }: Produ
           <div className="flex flex-col gap-1">
             <div className="flex items-end justify-between">
               <p className="text-xl font-bold tracking-tight text-gray-900 leading-none">
-                {product.price_box || 0}{' '}
-                <span className="text-[11px] font-normal text-gray-500 tracking-normal ml-0.5">
-                  ج.م
-                </span>
+                {formatPrice(product.price_box || 0)}
               </p>
             </div>
 
             {product.strips_per_box > 1 && (
               <p className="text-[11px] text-gray-500 mt-1">
                 سعر الشريط:{' '}
-                <span className="font-medium text-gray-800">{product.price_strip} ج.م</span>
+                <span className="font-medium text-gray-800">
+                  {formatPrice(product.price_strip)}
+                </span>
                 <span className="text-gray-400"> ({product.strips_per_box} شرائط في العلبة)</span>
               </p>
             )}
