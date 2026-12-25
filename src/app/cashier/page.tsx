@@ -1,6 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { useUserStore } from '@/store/userStore'
+import { isStaff } from '@/lib/roles'
 import { Product } from '@/types'
 import api from '@/services/api'
 import Button from '@/components/ui/Button'
@@ -13,6 +16,8 @@ interface CartItem {
 }
 
 export default function CashierPage() {
+  const { user } = useUserStore()
+  const router = useRouter()
   const [searchTerm, setSearchTerm] = useState('')
   const [products, setProducts] = useState<Product[]>([])
   const [suggestions, setSuggestions] = useState<Product[]>([])
@@ -25,6 +30,13 @@ export default function CashierPage() {
   const [bindMessage, setBindMessage] = useState('')
 
   useEffect(() => {
+    if (!user || !isStaff(user.role)) {
+      router.push('/login')
+    }
+  }, [user, router])
+
+  useEffect(() => {
+    if (!user || !isStaff(user.role)) return
     const loadProducts = async () => {
       try {
         const response = await api.get('/products')
@@ -34,7 +46,7 @@ export default function CashierPage() {
       }
     }
     loadProducts()
-  }, [])
+  }, [user])
 
   useEffect(() => {
     const term = searchTerm.trim()
