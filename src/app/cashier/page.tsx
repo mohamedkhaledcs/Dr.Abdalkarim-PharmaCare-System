@@ -82,23 +82,38 @@ export default function CashierPage() {
   }
 
   const printReceipt = () => {
-    const receipt = `
-صيدلية عبد الكريم
+    const rows = cart
+      .map((item) => {
+        const unitPrice = getUnitPrice(item)
+        const unit = item.type === 'box' ? 'علبة' : 'شريط'
+        return `<tr><td>${item.product.name}</td><td>${item.quantity} ${unit}</td><td>${unitPrice}</td><td>${(unitPrice * item.quantity).toFixed(2)}</td></tr>`
+      })
+      .join('')
 
-${cart
-  .map((item) => {
-    const unitPrice = getUnitPrice(item)
-    return `${item.product.name} - ${item.quantity} ${item.type === 'box' ? 'علبة' : 'شريط'} x ${unitPrice} ج.م = ${unitPrice * item.quantity} ج.م`
-  })
-  .join('\n')}
+    const html = `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>فاتورة</title>
+<style>
+body{font-family:Arial,sans-serif;padding:16px;width:280px}
+h1{font-size:16px;text-align:center;margin:0 0 4px}
+p.meta{font-size:11px;text-align:center;color:#555;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th,td{padding:4px 2px;border-bottom:1px solid #ddd;text-align:right}
+tfoot td{font-weight:bold;border:0;padding-top:8px}
+</style></head><body>
+<h1>صيدلية عبد الكريم</h1>
+<p class="meta">${new Date().toLocaleString('ar-EG')}</p>
+<table><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
+<tbody>${rows}</tbody>
+<tfoot><tr><td colspan="3">الإجمالي</td><td>${getTotal().toFixed(2)} ج.م</td></tr></tfoot></table>
+<p class="meta">تشرفنا بزيارتكم</p>
+</body></html>`
 
-الإجمالي: ${getTotal()} ج.م
-
-تشرفنا بزيارتكم
-    `.trim()
-
-    console.log(receipt) // In real app, this would trigger print
-    alert('تم طباعة الفاتورة')
+    const win = window.open('', '_blank', 'width=360,height=600')
+    if (win) {
+      win.document.write(html)
+      win.document.close()
+      win.focus()
+      win.print()
+    }
     setCart([])
   }
 

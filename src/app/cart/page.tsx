@@ -15,6 +15,7 @@ export default function CartPage() {
   const { user } = useUserStore()
   const [orderType, setOrderType] = useState<'whatsapp' | 'system'>('whatsapp')
   const [loading, setLoading] = useState(false)
+  const [paymentMethod, setPaymentMethod] = useState<'cod' | 'instapay' | 'card'>('cod')
   const [userInfo, setUserInfo] = useState({
     name: user?.name || '',
     phone: user?.phone || '',
@@ -103,6 +104,9 @@ export default function CartPage() {
         },
         body: JSON.stringify({
           items: orderItems,
+          payment_method: paymentMethod,
+          address: userInfo.address,
+          phone: userInfo.phone,
         }),
       })
 
@@ -328,6 +332,37 @@ export default function CartPage() {
                 value={userInfo.address}
                 onChange={(e) => setUserInfo({ ...userInfo, address: e.target.value })}
               />
+            </div>
+
+            <div className="mb-8 space-y-3">
+              <h3 className="text-sm font-bold text-gray-900">طريقة الدفع</h3>
+              {[
+                { value: 'cod', label: 'الدفع عند الاستلام', hint: 'تدفع كاش للمندوب' },
+                { value: 'instapay', label: 'إنستاباي', hint: 'تحويل على رقم الصيدلية' },
+                { value: 'card', label: 'بطاقة بنكية عند الاستلام', hint: 'ماكينة مع المندوب' },
+              ].map((option) => (
+                <label
+                  key={option.value}
+                  className={`flex items-center p-4 border rounded-xl cursor-pointer transition-colors ${
+                    paymentMethod === option.value
+                      ? 'border-primary bg-primary/5'
+                      : 'border-gray-200 hover:border-gray-300'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="payment"
+                    value={option.value}
+                    checked={paymentMethod === option.value}
+                    onChange={() => setPaymentMethod(option.value as 'cod' | 'instapay' | 'card')}
+                    className="w-4 h-4 text-primary border-gray-300 focus:ring-primary"
+                  />
+                  <div className="mr-3">
+                    <span className="font-bold text-gray-900 block">{option.label}</span>
+                    <span className="text-[11px] text-gray-500">{option.hint}</span>
+                  </div>
+                </label>
+              ))}
             </div>
 
             {orderType === 'whatsapp' ? (
