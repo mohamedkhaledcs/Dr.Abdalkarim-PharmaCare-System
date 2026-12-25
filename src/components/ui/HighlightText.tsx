@@ -19,7 +19,7 @@ export function HighlightText({ text, highlight }: HighlightTextProps) {
     <>
       {parts.map((part, i) =>
         regex.test(part) ? (
-          <mark key={i} className="bg-yellow-200 text-gray-900 rounded-sm px-0.5">
+          <mark key={i} className="bg-gray-100 text-gray-900 font-semibold rounded-sm px-0.5">
             {part}
           </mark>
         ) : (
