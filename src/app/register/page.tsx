@@ -55,7 +55,7 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50/80 p-4 sm:p-8 font-cairo">
-      <div className="max-w-5xl w-full bg-white rounded-[2rem] shadow-[0_8px_40px_rgba(0,0,0,0.06)] overflow-hidden flex flex-col md:flex-row-reverse min-h-[650px] border border-gray-100 relative">
+      <div className="max-w-5xl w-full bg-white rounded-[2rem] shadow-[0_8px_40px_rgba(0,0,0,0.06)] overflow-hidden flex flex-col md:flex-row min-h-[650px] border border-gray-100 relative">
         {/* Brand Panel */}
         <div className="md:w-5/12 bg-green-700 p-10 text-white hidden md:flex flex-col">
           <Link href="/" className="inline-flex items-center gap-3">
