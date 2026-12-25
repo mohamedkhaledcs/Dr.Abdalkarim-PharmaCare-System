@@ -8,6 +8,7 @@ import { useUserStore } from '@/store/userStore'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import Card from '@/components/ui/Card'
+import { formatPrice } from '@/lib/format'
 
 interface FormData {
   name: string
@@ -32,13 +33,22 @@ interface UserFormData {
 }
 
 export default function DashboardPage() {
-  const [activeTab, setActiveTab] = useState<'products' | 'users' | 'orders' | 'reports'>(
+  const [activeTab, setActiveTab] = useState<'products' | 'users' | 'orders' | 'reports' | 'sales'>(
     'products'
   )
   const [activeSubTab, setActiveSubTab] = useState<'list' | 'add' | 'edit'>('list')
   const [products, setProducts] = useState<Product[]>([])
   const [users, setUsers] = useState<User[]>([])
   const [orders, setOrders] = useState<Order[]>([])
+  const [sales, setSales] = useState<
+    {
+      id: string
+      total: number
+      kind?: string
+      items?: { name: string; quantity: number }[]
+      created_at: string
+    }[]
+  >([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -86,6 +96,9 @@ export default function DashboardPage() {
         } else if (activeTab === 'orders') {
           const res = await api.get('/orders')
           setOrders(res.data)
+        } else if (activeTab === 'sales') {
+          const res = await api.get('/sales')
+          setSales(res.data)
         }
       } catch (err) {
         console.error(`[Dashboard] Load ${activeTab} error`, err)
@@ -295,6 +308,16 @@ export default function DashboardPage() {
           }`}
         >
           الطلبات
+        </button>
+        <button
+          onClick={() => setActiveTab('sales')}
+          className={`px-4 py-2 border-b-2 font-medium text-sm ${
+            activeTab === 'sales'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          المبيعات والمرتجعات
         </button>
         <button
           onClick={() => setActiveTab('reports')}
@@ -729,6 +752,96 @@ export default function DashboardPage() {
               ))
             )}
           </div>
+        </div>
+      )}
+
+      {activeTab === 'sales' && (
+        <div>
+          {(() => {
+            const today = new Date().toDateString()
+            const todaySales = sales.filter(
+              (sale) => sale.kind !== 'return' && new Date(sale.created_at).toDateString() === today
+            )
+            const todayReturns = sales.filter(
+              (sale) => sale.kind === 'return' && new Date(sale.created_at).toDateString() === today
+            )
+            const salesTotal = todaySales.reduce((sum, sale) => sum + Number(sale.total || 0), 0)
+            const returnsTotal = todayReturns.reduce(
+              (sum, sale) => sum + Number(sale.total || 0),
+              0
+            )
+            return (
+              <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+                <Card className="p-4">
+                  <p className="text-xs text-gray-500">مبيعات اليوم</p>
+                  <p className="mt-1 text-xl font-bold text-gray-900">{formatPrice(salesTotal)}</p>
+                  <p className="mt-1 text-xs text-gray-400">{todaySales.length} عملية بيع</p>
+                </Card>
+                <Card className="p-4">
+                  <p className="text-xs text-gray-500">مرتجعات اليوم</p>
+                  <p className="mt-1 text-xl font-bold text-gray-900">
+                    {formatPrice(returnsTotal)}
+                  </p>
+                  <p className="mt-1 text-xs text-gray-400">{todayReturns.length} مرتجع</p>
+                </Card>
+                <Card className="p-4">
+                  <p className="text-xs text-gray-500">الصافي</p>
+                  <p className="mt-1 text-xl font-bold text-gray-900">
+                    {formatPrice(salesTotal - returnsTotal)}
+                  </p>
+                  <p className="mt-1 text-xs text-gray-400">بعد خصم المرتجعات</p>
+                </Card>
+              </div>
+            )
+          })()}
+
+          {sales.length === 0 ? (
+            <Card className="p-8 text-center text-sm text-gray-500">لا توجد عمليات مسجلة بعد</Card>
+          ) : (
+            <Card className="overflow-hidden">
+              <table className="w-full text-sm">
+                <thead className="bg-gray-50 text-xs text-gray-500">
+                  <tr>
+                    <th className="px-4 py-3 text-right font-medium">النوع</th>
+                    <th className="px-4 py-3 text-right font-medium">الأصناف</th>
+                    <th className="px-4 py-3 text-right font-medium">القيمة</th>
+                    <th className="px-4 py-3 text-right font-medium">الوقت</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sales.map((sale) => {
+                    const isReturn = sale.kind === 'return'
+                    return (
+                      <tr key={sale.id} className="border-t border-gray-100">
+                        <td className="px-4 py-3">
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                              isReturn
+                                ? 'bg-orange-50 text-orange-600'
+                                : 'bg-green-50 text-green-700'
+                            }`}
+                          >
+                            {isReturn ? 'مرتجع' : 'بيع'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-gray-600">
+                          {sale.items?.length
+                            ? sale.items.map((item) => `${item.name} × ${item.quantity}`).join('، ')
+                            : 'غير مسجل'}
+                        </td>
+                        <td className="px-4 py-3 font-semibold text-gray-900">
+                          {formatPrice(sale.total)}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-gray-500">
+                          {new Date(sale.created_at).toLocaleString('ar-EG')}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </Card>
+          )}
         </div>
       )}
 
