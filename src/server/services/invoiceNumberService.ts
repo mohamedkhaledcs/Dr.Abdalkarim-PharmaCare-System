@@ -17,6 +17,10 @@ export interface InvoiceRow {
 // left without a number rather than turned into a query per order.
 const MAX_DAYS_PER_CALL = 10
 
+function otherTable(table: InvoiceTable): InvoiceTable {
+  return table === 'orders' ? 'sales' : 'orders'
+}
+
 /**
  * Works out the invoice number for rows that already exist.
  *
@@ -46,19 +50,24 @@ export async function invoiceNumbers(
   for (const day of days) {
     const group = byDay.get(day) ?? []
     const bounds = invoiceDayBounds(group[0].created_at)
-    const { data, error } = await supabaseAdmin
-      .from(table)
-      .select('id,created_at')
-      .gte('created_at', bounds.start.toISOString())
-      .lt('created_at', bounds.end.toISOString())
-      .order('created_at', { ascending: true })
 
-    if (error) {
-      console.error(`[InvoiceNumber] could not read ${table} for ${day}:`, error.message)
-      continue
+    // One counter for the pharmacy, not one per table: an order slip and a
+    // counter receipt are both invoices, so they draw from the same daily count.
+    const dayRows: InvoiceRow[] = []
+    for (const source of [table, otherTable(table)]) {
+      const { data, error } = await supabaseAdmin
+        .from(source)
+        .select('id,created_at')
+        .gte('created_at', bounds.start.toISOString())
+        .lt('created_at', bounds.end.toISOString())
+
+      if (error) {
+        console.error(`[InvoiceNumber] could not read ${source} for ${day}:`, error.message)
+        continue
+      }
+      dayRows.push(...((data ?? []) as InvoiceRow[]))
     }
 
-    const dayRows = ((data ?? []) as InvoiceRow[]).slice()
     dayRows.sort((a, b) => {
       const left = new Date(a.created_at).getTime()
       const right = new Date(b.created_at).getTime()
