@@ -156,8 +156,7 @@ ${cart
                   <div>
                     <div className="font-semibold">{item.product.name}</div>
                     <div className="text-sm text-textSecondary">
-                      {item.type === 'box' ? 'علبة' : 'شريط'} - {getUnitPrice(item)} ج.م (سيولة من
-                      العلبة)
+                      {item.type === 'box' ? 'علبة' : 'شريط'} - {getUnitPrice(item)} ج.م (سعر الشريط محسوب من العلبة)
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -172,7 +171,7 @@ ${cart
                     />
                     <span className="font-semibold">{getUnitPrice(item) * item.quantity} ج.م</span>
                     <button
-                      onClick={() => removeFromCart(item.product.id)}
+                      onClick={() => removeFromCart(item.product.id, item.type)}
                       className="text-danger hover:text-danger/80"
                     >
                       ×
