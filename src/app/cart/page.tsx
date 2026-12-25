@@ -66,11 +66,11 @@ export default function CartPage() {
     const productList = items
       .map(
         (item) =>
-          `🔹 ${item.product.name} - عدد ${item.quantity} (بـ ${formatPrice((item.product.price_box || 0) * item.quantity)})`
+          `- ${item.product.name} - عدد ${item.quantity} (بـ ${formatPrice((item.product.price_box || 0) * item.quantity)})`
       )
       .join('\n')
 
-    const message = `🏥 طلب جديد من صيدلية عبد الكريم\n\n*المنتجات:*\n${productList}\n\n*الإجمالي:* ${total} ج.م\n\n*بيانات الطلب:*\nالاسم: ${userInfo.name}\nالهاتف: ${cleanedPhone}\nالعنوان: ${userInfo.address}`
+    const message = `طلب جديد من صيدلية عبد الكريم\n\n*المنتجات:*\n${productList}\n\n*الإجمالي:* ${total} ج.م\n\n*بيانات الطلب:*\nالاسم: ${userInfo.name}\nالهاتف: ${cleanedPhone}\nالعنوان: ${userInfo.address}`
 
     const encodedMessage = encodeURIComponent(message)
     const whatsappUrl = `https://wa.me/201068186019?text=${encodedMessage}`
