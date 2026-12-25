@@ -18,6 +18,7 @@ export default function CashierPage() {
   const [suggestions, setSuggestions] = useState<Product[]>([])
   const [cart, setCart] = useState<CartItem[]>([])
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
+  const [isReturn, setIsReturn] = useState(false)
 
   useEffect(() => {
     const loadProducts = async () => {
@@ -105,6 +106,15 @@ export default function CashierPage() {
       })
       .join('')
 
+    const items = cart.map((item) => ({
+      name: item.product.name,
+      quantity: item.quantity,
+      type: item.type,
+      unit_price: getUnitPrice(item),
+    }))
+    const receiptTitle = isReturn ? 'إشعار مرتجع' : 'فاتورة'
+    const receiptFooter = isReturn ? 'تم استرجاع المبلغ' : 'تشرفنا بزيارتكم'
+
     const html = `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>فاتورة</title>
 <style>
 body{font-family:Arial,sans-serif;padding:16px;width:280px}
@@ -114,18 +124,22 @@ table{width:100%;border-collapse:collapse;font-size:11px}
 th,td{padding:4px 2px;border-bottom:1px solid #ddd;text-align:right}
 tfoot td{font-weight:bold;border:0;padding-top:8px}
 </style></head><body>
-<h1>صيدلية عبد الكريم</h1>
+<h1>صيدلية عبد الكريم</h1><h1 style="font-size:13px">${receiptTitle}</h1>
 <p class="meta">${new Date().toLocaleString('ar-EG')}</p>
 <table><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
 <tbody>${rows}</tbody>
 <tfoot><tr><td colspan="3">الإجمالي</td><td>${getTotal().toFixed(2)} ج.م</td></tr></tfoot></table>
-<p class="meta">تشرفنا بزيارتكم</p>
+<p class="meta">${receiptFooter}</p>
 </body></html>`
 
     void fetch('/api/sales', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ total: getTotal(), items: cart.length }),
+      body: JSON.stringify({
+        total: getTotal(),
+        kind: isReturn ? 'return' : 'sale',
+        items,
+      }),
     }).catch(() => undefined)
 
     const win = window.open('', '_blank', 'width=360,height=600')
@@ -224,9 +238,34 @@ tfoot td{font-weight:bold;border:0;padding-top:8px}
           )}
 
           <div className="border-t pt-4">
-            <div className="text-xl font-bold mb-4">الإجمالي: {getTotal()} ج.م</div>
+            <div className="mb-4 flex gap-2">
+              <button
+                onClick={() => setIsReturn(false)}
+                className={`flex-1 rounded-xl border py-2 text-sm font-semibold transition-colors ${
+                  isReturn
+                    ? 'border-gray-200 bg-white text-gray-600'
+                    : 'border-primary bg-primary text-white'
+                }`}
+              >
+                بيع
+              </button>
+              <button
+                onClick={() => setIsReturn(true)}
+                className={`flex-1 rounded-xl border py-2 text-sm font-semibold transition-colors ${
+                  isReturn
+                    ? 'border-orange-500 bg-orange-500 text-white'
+                    : 'border-gray-200 bg-white text-gray-600'
+                }`}
+              >
+                مرتجع
+              </button>
+            </div>
+            <div className="text-xl font-bold mb-4">
+              {isReturn ? 'قيمة المرتجع: ' : 'الإجمالي: '}
+              {getTotal()} ج.م
+            </div>
             <Button onClick={printReceipt} className="w-full" disabled={cart.length === 0}>
-              طباعة الفاتورة
+              {isReturn ? 'طباعة إشعار المرتجع' : 'طباعة الفاتورة'}
             </Button>
           </div>
         </div>

@@ -17,9 +17,15 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json()
+    const kind = body.kind === 'return' ? 'return' : 'sale'
     const { data, error } = await supabaseAdmin
       .from('sales')
-      .insert({ total: Number(body.total) || 0 })
+      .insert({
+        total: Number(body.total) || 0,
+        kind,
+        items: Array.isArray(body.items) ? body.items : null,
+        note: body.note ? String(body.note).slice(0, 200) : null,
+      })
       .select()
       .single()
 
