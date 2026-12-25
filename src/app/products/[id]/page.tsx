@@ -69,7 +69,7 @@ export default function ProductPage({ params }: ProductPageProps) {
 
   const price = product.price_box || 0
   const stockKnown = product.stock_known !== false
-  const isOutOfStock = product.stock === 0
+  const isOutOfStock = stockKnown && product.stock === 0
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-12">

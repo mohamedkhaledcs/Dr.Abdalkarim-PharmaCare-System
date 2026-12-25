@@ -12,7 +12,7 @@ interface ProductCardProps {
 
 export default function ProductCard({ product, searchQuery, onAddToCart }: ProductCardProps) {
   const stockKnown = product.stock_known !== false
-  const isOutOfStock = product.stock === 0
+  const isOutOfStock = stockKnown && product.stock === 0
   const isLimited = stockKnown && product.stock > 0 && product.stock <= 10
   const discount = false // Add calculation here if needed later
 
