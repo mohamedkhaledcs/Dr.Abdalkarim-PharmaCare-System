@@ -37,6 +37,9 @@ export class OrderRepository {
         user_id: order.user_id ?? null,
         status: order.status ?? 'pending',
         type: order.type ?? 'system',
+        payment_method: order.payment_method ?? null,
+        phone: order.phone ?? null,
+        address: order.address ?? null,
       })
       .select()
       .single()

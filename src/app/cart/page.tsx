@@ -84,11 +84,6 @@ export default function CartPage() {
       return
     }
 
-    if (!user) {
-      router.push('/login')
-      return
-    }
-
     try {
       setLoading(true)
       const orderItems = items.map((item) => ({
@@ -115,9 +110,14 @@ export default function CartPage() {
         throw new Error('Failed to create order. System not fully integrated yet.')
       }
 
+      const created = await response.json().catch(() => null)
       clearCart()
-      alert('تم إرسال الطلب بنجاح')
-      router.push('/')
+      if (created?.id) {
+        router.push(`/orders/${created.id}/slip`)
+      } else {
+        alert('تم إرسال الطلب بنجاح')
+        router.push('/')
+      }
     } catch (error) {
       console.warn('[Cart] Error creating order, attempting WhatsApp instead:', error)
       alert('حدث خطأ في النظام الداخلي. جاري تحويلك للواتساب')
@@ -377,7 +377,7 @@ export default function CartPage() {
             ) : (
               <Button
                 onClick={handleSystemOrder}
-                disabled={loading || !userInfo.name || !userInfo.phone || !user}
+                disabled={loading || !userInfo.name || !userInfo.phone}
                 className="w-full py-4 font-bold text-white transition-all rounded-xl bg-primary hover:bg-primary/90 hover:shadow-lg shadow-md"
               >
                 {loading ? 'جاري التنفيذ...' : 'تأكيد الطلب من النظام'}
@@ -386,10 +386,11 @@ export default function CartPage() {
 
             {!user && orderType === 'system' && (
               <div className="mt-3 rounded-lg bg-gray-50 py-2 text-center text-xs font-semibold text-gray-600">
-                يجب تسجيل الدخول لإتمام الطلب من النظام.{' '}
+                يمكنك الطلب بدون حساب. أو{' '}
                 <Link href="/login" className="text-primary underline">
-                  تسجيل الدخول
-                </Link>
+                  سجل الدخول
+                </Link>{' '}
+                لمتابعة طلباتك.
               </div>
             )}
 
