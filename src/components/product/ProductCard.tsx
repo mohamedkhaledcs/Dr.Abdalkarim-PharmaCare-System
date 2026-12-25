@@ -2,6 +2,7 @@ import Image from 'next/image'
 import { Product } from '@/types'
 import Button from '@/components/ui/Button'
 import { HighlightText } from '@/components/ui/HighlightText'
+import { categoryLabel } from '@/lib/categoryLabels'
 
 interface ProductCardProps {
   product: Product
@@ -63,7 +64,7 @@ export default function ProductCard({ product, searchQuery, onAddToCart }: Produ
         <div className="flex items-center gap-2 mb-3">
           {product.category && (
             <span className="text-[11px] font-medium text-gray-500 bg-gray-100/80 px-2 py-0.5 rounded-md">
-              {product.category}
+              {categoryLabel(product.category)}
             </span>
           )}
           {product.dosage && (
