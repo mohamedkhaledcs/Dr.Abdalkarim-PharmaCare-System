@@ -1133,7 +1133,7 @@ export default function DashboardPage() {
         <div>
           <h2 className="text-xl font-bold mb-2">الوصفات المرسلة</h2>
           <p className="text-sm text-gray-500 mb-4">
-            صور الوصفات التي أرسلها العملاء من صفحة "أرسل وصفتك".
+            صور الوصفات التي أرسلها العملاء من صفحة أرسل وصفتك.
           </p>
           {prescriptions.length === 0 ? (
             <Card>لا توجد وصفات بعد</Card>
