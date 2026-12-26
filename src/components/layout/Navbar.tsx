@@ -346,6 +346,12 @@ export default function Navbar() {
                     </Link>
                   )}
                   <Link
+                    href="/prescription"
+                    className="flex items-center px-4 py-3 rounded-xl text-gray-700 font-bold hover:bg-gray-50"
+                  >
+                    أرسل وصفتك
+                  </Link>
+                  <Link
                     href="/profile"
                     className="flex items-center px-4 py-3 rounded-xl text-gray-700 font-bold hover:bg-gray-50"
                   >
