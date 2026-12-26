@@ -156,6 +156,7 @@ export default function DashboardPage() {
         price_strip: 0,
         strips_per_box: 1,
         stock: 0,
+        min_stock: 5,
         image: '',
       })
       const updated = await api.get('/products?limit=200')
@@ -214,6 +215,7 @@ export default function DashboardPage() {
       price_strip: product.price_strip,
       strips_per_box: product.strips_per_box,
       stock: product.stock,
+      min_stock: product.min_stock ?? 5,
       image: product.image || '',
     })
     setEditingId(product.id)
@@ -385,6 +387,7 @@ export default function DashboardPage() {
                   price_strip: 0,
                   strips_per_box: 1,
                   stock: 0,
+                  min_stock: 5,
                   image: '',
                 })
               }}
