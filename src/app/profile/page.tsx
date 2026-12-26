@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useRef } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useUserStore } from '@/store/userStore'
 import Card from '@/components/ui/Card'
@@ -442,6 +443,13 @@ export default function ProfilePage() {
                           ))}
                         </div>
                       </div>
+
+                      <Link
+                        href={`/orders/${o.id}/slip`}
+                        className="mt-3 inline-block text-xs font-bold text-primary hover:underline"
+                      >
+                        عرض الفاتورة وطباعتها
+                      </Link>
                     </div>
                   ))}
                 </div>

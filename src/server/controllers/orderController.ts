@@ -4,6 +4,7 @@ import { authMiddleware, roleMiddleware } from '../middlewares/auth'
 import { invoiceNumbers } from '../services/invoiceNumberService'
 import { supabaseAdmin } from '@/lib/supabase'
 import { isOrderableOnline } from '@/lib/otcAllowlist'
+import { PUBLIC_PRICE_LIMIT } from '@/lib/publicCatalog'
 
 const orderService = new OrderService()
 
@@ -38,7 +39,7 @@ export async function createOrder(request: NextRequest) {
     const productIds = items.map((item: { product_id?: string }) => String(item.product_id ?? ''))
     const { data: orderedProducts } = await supabaseAdmin
       .from('products')
-      .select('id,name')
+      .select('id,name,price_box')
       .in('id', productIds.filter(Boolean))
 
     const uniqueIds = new Set(productIds.filter(Boolean))
@@ -47,6 +48,21 @@ export async function createOrder(request: NextRequest) {
     }
 
     const blocked = (orderedProducts ?? []).filter((product) => !isOrderableOnline(product))
+
+    // The shop does not ship the specialty drugs it keeps off its pages, so an
+    // order that holds one is refused even when the page let it into a cart.
+    const notShipped = (orderedProducts ?? []).filter(
+      (product) => Number(product.price_box ?? 0) >= PUBLIC_PRICE_LIMIT
+    )
+    if (notShipped.length > 0) {
+      return NextResponse.json(
+        {
+          error: `يُصرف من داخل الصيدلية: ${notShipped.map((p) => p.name).join('، ')}`,
+          pharmacy_only: notShipped.map((p) => p.name),
+        },
+        { status: 400 }
+      )
+    }
     if (blocked.length > 0) {
       return NextResponse.json(
         {

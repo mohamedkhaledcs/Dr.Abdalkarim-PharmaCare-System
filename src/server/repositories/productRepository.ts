@@ -20,7 +20,9 @@ function mapRow(row: ProductRow): Product {
     price_strip: Number(row.price_strip ?? 0),
     strips_per_box: Number(row.strips_per_box ?? 1),
     stock: Number(row.stock ?? 0),
-    stock_known: false,
+    // The catalog arrived with no stock at all, so a zero means "not recorded".
+    // Once the pharmacist enters a number in the dashboard it is real and shows.
+    stock_known: Number(row.stock ?? 0) > 0,
     image: String(row.image ?? ''),
     barcode: row.barcode ? String(row.barcode) : undefined,
     created_at: String(row.created_at ?? new Date().toISOString()),
