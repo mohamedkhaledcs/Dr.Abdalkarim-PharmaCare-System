@@ -10,6 +10,7 @@ import api from '@/services/api'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import { formatDateTime } from '@/lib/format'
+import { loadPending, queueSale, syncPending } from '@/lib/offlineSales'
 
 interface CartItem {
   product: Product
@@ -31,6 +32,8 @@ export default function CashierPage() {
   const [bindTerm, setBindTerm] = useState('')
   const [bindSaving, setBindSaving] = useState(false)
   const [bindMessage, setBindMessage] = useState('')
+  const [pending, setPending] = useState(0)
+  const [offline, setOffline] = useState(false)
 
   useEffect(() => {
     if (!ready) return
@@ -38,6 +41,38 @@ export default function CashierPage() {
       router.push('/login')
     }
   }, [ready, user, router])
+
+  // The till keeps selling with no connection: unsent sales wait in this browser
+  // and are sent the moment the connection is back, with no duplicates.
+  useEffect(() => {
+    const refresh = () => setPending(loadPending().length)
+    refresh()
+    setOffline(typeof navigator !== 'undefined' && !navigator.onLine)
+
+    const flush = async () => {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) return
+      const result = await syncPending()
+      refresh()
+      if (result.sent > 0) setBindMessage(`تمت مزامنة ${result.sent} فاتورة`)
+    }
+
+    const onOnline = () => {
+      setOffline(false)
+      void flush()
+    }
+    const onOffline = () => setOffline(true)
+
+    window.addEventListener('online', onOnline)
+    window.addEventListener('offline', onOffline)
+    const timer = setInterval(flush, 60000)
+    void flush()
+
+    return () => {
+      window.removeEventListener('online', onOnline)
+      window.removeEventListener('offline', onOffline)
+      clearInterval(timer)
+    }
+  }, [])
 
   // Search runs on the server: the catalog holds 25,731 products, far too many
   // to download onto a phone at the counter.
@@ -152,7 +187,10 @@ export default function CashierPage() {
     const render = (invoiceNumber: string) => {
       const numberLine = invoiceNumber
         ? `<p class="number">رقم الفاتورة: <span dir="ltr">${invoiceNumber}</span></p>`
-        : ''
+        : `<p class="number">فاتورة بدون اتصال<span dir="ltr"> · ${printedAt
+            .toISOString()
+            .slice(0, 19)
+            .replace('T', ' ')}</span></p>`
       const html = `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>فاتورة</title>
 <style>
 @page{size:80mm auto;margin:3mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;padding:8px;width:100%;max-width:280px}
@@ -180,12 +218,36 @@ ${numberLine}
       win.print()
     }
 
+    // The sale carries an id made here, once, so it can be sent again safely.
+    const payload = {
+      client_id:
+        typeof crypto !== 'undefined' && 'randomUUID' in crypto
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      sold_at: printedAt.toISOString(),
+      total,
+      kind: isReturn ? 'return' : 'sale',
+      items,
+    }
+
     // The sale is recorded first, so the number on the paper is the number the
-    // record carries. If that fails the receipt still prints, without a number.
+    // record carries. With no connection the sale is kept and the paper says so.
     api
-      .post('/sales', { total, kind: isReturn ? 'return' : 'sale', items })
-      .then((response) => render(String(response.data?.invoice_number ?? '')))
-      .catch(() => render(''))
+      .post('/sales', payload, { timeout: 10000 })
+      .then((response) => {
+        render(String(response.data?.invoice_number ?? ''))
+      })
+      .catch((error) => {
+        const status = error?.response?.status
+        if (!status) {
+          queueSale(payload)
+          setPending(loadPending().length)
+          setOffline(true)
+          render('')
+        } else {
+          render('')
+        }
+      })
       .finally(() => setCart([]))
   }
 
@@ -243,6 +305,26 @@ ${numberLine}
 
   return (
     <div className="min-h-screen bg-background p-4">
+      {(offline || pending > 0) && (
+        <div className="max-w-6xl mx-auto mb-4 flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
+          <p className="text-sm font-semibold text-amber-900">
+            {offline
+              ? 'لا يوجد اتصال. البيع يستمر والفواتير محفوظة على الجهاز.'
+              : 'فواتير بانتظار المزامنة.'}
+            {pending > 0 && ` (${pending})`}
+          </p>
+          <button
+            onClick={async () => {
+              const result = await syncPending()
+              setPending(result.left)
+              setBindMessage(result.sent > 0 ? `تمت مزامنة ${result.sent} فاتورة` : '')
+            }}
+            className="shrink-0 rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-bold text-white"
+          >
+            مزامنة الآن
+          </button>
+        </div>
+      )}
       <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Search and Add Section */}
         <div className="bg-surface p-6 rounded-2xl">
