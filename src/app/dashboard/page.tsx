@@ -851,7 +851,7 @@ export default function DashboardPage() {
               0
             )
             return (
-              <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+              <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <Card className="p-4">
                   <p className="text-xs text-gray-500">مبيعات اليوم</p>
                   <p className="mt-1 text-xl font-bold text-gray-900">{formatPrice(salesTotal)}</p>
@@ -951,7 +951,7 @@ export default function DashboardPage() {
                           {sale.user_name || 'غير مسجل'}
                         </td>
                         <td className="px-4 py-3 text-xs text-gray-500">
-                          {new Date(sale.created_at).toLocaleString('ar-EG')}
+                          {formatDate(sale.created_at)} - {formatTime(sale.created_at)}
                         </td>
                       </tr>
                     )
