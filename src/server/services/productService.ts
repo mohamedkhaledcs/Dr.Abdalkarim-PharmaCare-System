@@ -4,8 +4,8 @@ import { Product } from '@/types'
 const productRepository = new ProductRepository()
 
 export class ProductService {
-  async getAllProducts(limit?: number): Promise<Product[]> {
-    const products = await productRepository.findAll(limit)
+  async getAllProducts(limit?: number, includeHidden = false): Promise<Product[]> {
+    const products = await productRepository.findAll(limit, includeHidden)
     console.log(`[ProductService] Retrieved ${products.length} products`)
     return products
   }
@@ -55,8 +55,8 @@ export class ProductService {
     return productRepository.findByBarcode(barcode)
   }
 
-  async searchProducts(query: string): Promise<Product[]> {
+  async searchProducts(query: string, includeHidden = false): Promise<Product[]> {
     console.log(`[ProductService] Searching products with query: ${query}`)
-    return productRepository.search(query)
+    return productRepository.search(query, includeHidden)
   }
 }

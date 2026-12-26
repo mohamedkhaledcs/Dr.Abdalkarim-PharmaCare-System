@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { categoryLabel } from '@/lib/categoryLabels'
 import { formatPrice } from '@/lib/format'
+import { isPublicProduct } from '@/lib/publicCatalog'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { Product } from '@/types'
@@ -88,6 +89,8 @@ export default function ProductPage({ params }: ProductPageProps) {
   }
 
   const price = product.price_box || 0
+  // Hospital-only drugs stay in the catalog but are not sold through the shop.
+  const counterOnly = !isPublicProduct(product)
   const stockKnown = product.stock_known !== false
   const isOutOfStock = stockKnown && product.stock === 0
 
@@ -157,47 +160,60 @@ export default function ProductPage({ params }: ProductPageProps) {
               </span>
             </div>
 
-            <div className="flex items-center gap-4 mb-6">
-              <label className="text-sm font-medium text-gray-700 w-16">الكمية:</label>
-              <div className="flex items-center bg-gray-50 border border-gray-200 rounded-xl max-w-[120px]">
-                <button
-                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-r-xl transition"
-                >
-                  -
-                </button>
-                <input
-                  type="number"
-                  min="1"
-                  value={quantity}
-                  onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                  className="w-10 h-10 text-center bg-transparent border-0 focus:ring-0 text-gray-900 font-semibold p-0"
-                />
-                <button
-                  onClick={() => setQuantity(quantity + 1)}
-                  className="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-l-xl transition"
-                >
-                  +
-                </button>
+            {counterOnly && (
+              <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                <p className="text-sm font-bold text-gray-900 mb-1">يُصرف من داخل الصيدلية</p>
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  هذا الصنف من أدوية الصيدلية التخصصية ولا يُشحن. اطلبه بالهاتف أو من داخل الصيدلية.
+                </p>
               </div>
-            </div>
+            )}
 
-            <div className="flex items-center justify-between pt-6 border-t border-gray-100">
-              <div>
-                <span className="block text-sm text-gray-500 mb-1">الإجمالي</span>
-                <span className="text-2xl font-bold text-primary">
-                  {formatPrice(price * quantity)}
-                </span>
-              </div>
+            {!counterOnly && (
+              <>
+                <div className="flex items-center gap-4 mb-6">
+                  <label className="text-sm font-medium text-gray-700 w-16">الكمية:</label>
+                  <div className="flex items-center bg-gray-50 border border-gray-200 rounded-xl max-w-[120px]">
+                    <button
+                      onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                      className="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-r-xl transition"
+                    >
+                      -
+                    </button>
+                    <input
+                      type="number"
+                      min="1"
+                      value={quantity}
+                      onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                      className="w-10 h-10 text-center bg-transparent border-0 focus:ring-0 text-gray-900 font-semibold p-0"
+                    />
+                    <button
+                      onClick={() => setQuantity(quantity + 1)}
+                      className="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-l-xl transition"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
 
-              <Button
-                onClick={handleAddToCart}
-                disabled={isOutOfStock}
-                className={`px-8 transition-all ${isOutOfStock ? 'opacity-50 cursor-not-allowed bg-gray-300' : 'hover:scale-105 active:scale-95 shadow-md hover:shadow-lg'}`}
-              >
-                {isOutOfStock ? 'نفذ من المخزون' : 'أضف للسلة'}
-              </Button>
-            </div>
+                <div className="flex items-center justify-between pt-6 border-t border-gray-100">
+                  <div>
+                    <span className="block text-sm text-gray-500 mb-1">الإجمالي</span>
+                    <span className="text-2xl font-bold text-primary">
+                      {formatPrice(price * quantity)}
+                    </span>
+                  </div>
+
+                  <Button
+                    onClick={handleAddToCart}
+                    disabled={isOutOfStock}
+                    className={`px-8 transition-all ${isOutOfStock ? 'opacity-50 cursor-not-allowed bg-gray-300' : 'hover:scale-105 active:scale-95 shadow-md hover:shadow-lg'}`}
+                  >
+                    {isOutOfStock ? 'نفذ من المخزون' : 'أضف للسلة'}
+                  </Button>
+                </div>
+              </>
+            )}
           </div>
 
           {/* Product Additional Details */}
@@ -252,20 +268,24 @@ export default function ProductPage({ params }: ProductPageProps) {
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-100 bg-white/95 backdrop-blur px-4 py-3 md:hidden">
-        <div className="mx-auto flex max-w-md items-center gap-3">
-          <div>
-            <p className="text-[11px] text-gray-500">{quantity > 1 ? 'الإجمالي' : 'سعر القطعة'}</p>
-            <p className="text-sm font-bold text-gray-900">{formatPrice(price * quantity)}</p>
+      {!counterOnly && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-100 bg-white/95 backdrop-blur px-4 py-3 md:hidden">
+          <div className="mx-auto flex max-w-md items-center gap-3">
+            <div>
+              <p className="text-[11px] text-gray-500">
+                {quantity > 1 ? 'الإجمالي' : 'سعر القطعة'}
+              </p>
+              <p className="text-sm font-bold text-gray-900">{formatPrice(price * quantity)}</p>
+            </div>
+            <button
+              onClick={handleAddToCart}
+              className="flex-1 rounded-xl bg-primary py-3 text-sm font-bold text-white active:scale-[0.99]"
+            >
+              أضف للسلة
+            </button>
           </div>
-          <button
-            onClick={handleAddToCart}
-            className="flex-1 rounded-xl bg-primary py-3 text-sm font-bold text-white active:scale-[0.99]"
-          >
-            أضف للسلة
-          </button>
         </div>
-      </div>
+      )}
 
       {related.length > 0 && (
         <section className="mt-16 pt-10 border-t border-gray-100">
