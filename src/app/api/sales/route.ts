@@ -33,6 +33,39 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
     const kind = body.kind === 'return' ? 'return' : 'sale'
+    const clientId = body.client_id ? String(body.client_id).slice(0, 64) : null
+
+    // A till that lost its connection queues the sale and sends it again later,
+    // possibly several times. The client id makes the send safe to repeat: the
+    // database holds it unique, so a second attempt finds the first sale and
+    // returns it instead of ringing the sale twice or moving the stock twice.
+    if (clientId) {
+      const { data: existing } = await supabaseAdmin
+        .from('sales')
+        .select('*')
+        .eq('client_id', clientId)
+        .maybeSingle()
+      if (existing) {
+        const number = await invoiceNumber('sales', {
+          id: String(existing.id),
+          created_at: String(existing.created_at),
+        })
+        return NextResponse.json({
+          ...existing,
+          invoice_number: number,
+          duplicate: true,
+          stock: [],
+        })
+      }
+    }
+
+    // An offline sale carries the time it actually happened, so the invoice
+    // number and the day's takings stay true to the moment of the sale.
+    const soldAt = body.sold_at ? new Date(String(body.sold_at)) : null
+    const createdAt =
+      soldAt && !Number.isNaN(soldAt.getTime()) && soldAt.getTime() <= Date.now()
+        ? soldAt.toISOString()
+        : new Date().toISOString()
 
     // Who rang it, and what each item cost the pharmacy at that moment, so the
     // margin stays true even if a price or a cost changes later.
@@ -66,11 +99,35 @@ export async function POST(request: NextRequest) {
         note: body.note ? String(body.note).slice(0, 200) : null,
         user_id: auth.id ?? null,
         user_name: staff?.name ?? null,
+        client_id: clientId,
+        created_at: createdAt,
       })
       .select()
       .single()
 
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    if (error) {
+      // The unique index caught a second send of the same sale at the same moment.
+      if (clientId && /duplicate key|unique/i.test(error.message)) {
+        const { data: existing } = await supabaseAdmin
+          .from('sales')
+          .select('*')
+          .eq('client_id', clientId)
+          .maybeSingle()
+        if (existing) {
+          const number = await invoiceNumber('sales', {
+            id: String(existing.id),
+            created_at: String(existing.created_at),
+          })
+          return NextResponse.json({
+            ...existing,
+            invoice_number: number,
+            duplicate: true,
+            stock: [],
+          })
+        }
+      }
+      return NextResponse.json({ error: error.message }, { status: 500 })
+    }
 
     // A sale takes stock off the shelf and a return puts it back. The move happens
     // in one atomic step per product, so two tills selling at once cannot lose a
