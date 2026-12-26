@@ -10,7 +10,7 @@ export default function Button({
   ...props
 }: ButtonProps) {
   const baseClasses =
-    'rounded-2xl font-medium transition-colors transition-transform focus:outline-none focus:ring-2 focus:ring-offset-2 hover:-translate-y-0.5 active:scale-95'
+    'rounded-2xl font-medium transition-colors transition-transform focus:outline-none focus:ring-2 focus:ring-offset-2 hover:-translate-y-0.5 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:active:scale-100'
 
   const variantClasses = {
     primary: 'bg-primary text-white hover:bg-primary/90 focus:ring-primary hover:shadow-lg',
