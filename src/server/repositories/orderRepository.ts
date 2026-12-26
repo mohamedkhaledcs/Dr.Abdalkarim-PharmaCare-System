@@ -30,6 +30,35 @@ function mapItem(row: Row): OrderItem {
 }
 
 export class OrderRepository {
+  // An order item stores only a product id. The customer and the pharmacist both
+  // need to read what was actually bought, so the name and price travel with it.
+  private async withProducts(items: OrderItem[]): Promise<OrderItem[]> {
+    const ids = Array.from(new Set(items.map((item) => item.product_id).filter(Boolean)))
+    if (ids.length === 0) return items
+
+    const { data } = await supabaseAdmin
+      .from('products')
+      .select('id,name,price_box,price_strip,strips_per_box')
+      .in('id', ids)
+
+    const byId = new Map((data ?? []).map((row) => [String(row.id), row]))
+    return items.map((item) => {
+      const row = byId.get(String(item.product_id))
+      return row
+        ? {
+            ...item,
+            product: {
+              id: String(row.id),
+              name: String(row.name ?? ''),
+              price_box: Number(row.price_box ?? 0),
+              price_strip: Number(row.price_strip ?? 0),
+              strips_per_box: Number(row.strips_per_box ?? 1),
+            } as OrderItem['product'],
+          }
+        : item
+    })
+  }
+
   async create(order: Omit<Order, 'id' | 'created_at' | 'items'>): Promise<Order | null> {
     const { data, error } = await supabaseAdmin
       .from(ORDERS)
@@ -55,7 +84,7 @@ export class OrderRepository {
     const { data, error } = await supabaseAdmin.from(ORDERS).select('*').eq('id', id).maybeSingle()
     if (error || !data) return null
     const { data: items } = await supabaseAdmin.from(ITEMS).select('*').eq('order_id', id)
-    return { ...mapOrder(data), items: (items ?? []).map(mapItem) }
+    return { ...mapOrder(data), items: await this.withProducts((items ?? []).map(mapItem)) }
   }
 
   async findByUserId(userId: string): Promise<Order[]> {
@@ -69,7 +98,7 @@ export class OrderRepository {
     const orders: Order[] = []
     for (const row of data) {
       const { data: items } = await supabaseAdmin.from(ITEMS).select('*').eq('order_id', row.id)
-      orders.push({ ...mapOrder(row), items: (items ?? []).map(mapItem) })
+      orders.push({ ...mapOrder(row), items: await this.withProducts((items ?? []).map(mapItem)) })
     }
     return orders
   }
@@ -85,7 +114,7 @@ export class OrderRepository {
     const orders: Order[] = []
     for (const row of data) {
       const { data: items } = await supabaseAdmin.from(ITEMS).select('*').eq('order_id', row.id)
-      orders.push({ ...mapOrder(row), items: (items ?? []).map(mapItem) })
+      orders.push({ ...mapOrder(row), items: await this.withProducts((items ?? []).map(mapItem)) })
     }
     return orders
   }
