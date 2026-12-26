@@ -23,6 +23,10 @@ export interface Product {
   stock: number
   /** false when the source gives no real quantity, so the UI shows availability only */
   stock_known?: boolean
+  /** true once the pharmacy has counted this product, so its quantity is real */
+  stock_tracked?: boolean
+  /** the level under which the product shows as needing a reorder */
+  min_stock?: number
   image?: string
   barcode?: string
   created_at: string
