@@ -26,6 +26,7 @@ function mapRow(row: ProductRow): Product {
     stock_known: row.stock_tracked === true,
     stock_tracked: row.stock_tracked === true,
     min_stock: Number(row.min_stock ?? 5),
+    cost_box: row.cost_box === null || row.cost_box === undefined ? null : Number(row.cost_box),
     image: String(row.image ?? ''),
     barcode: row.barcode ? String(row.barcode) : undefined,
     created_at: String(row.created_at ?? new Date().toISOString()),
@@ -160,6 +161,7 @@ export class ProductRepository {
         strips_per_box: product.strips_per_box ?? 1,
         stock: product.stock ?? 0,
         min_stock: product.min_stock ?? 5,
+        cost_box: product.cost_box ?? null,
         stock_tracked: product.stock_tracked ?? false,
         image: product.image ?? '',
       })
@@ -188,6 +190,7 @@ export class ProductRepository {
       'strips_per_box',
       'stock',
       'min_stock',
+      'cost_box',
       'image',
     ]
     for (const field of fields) {

@@ -33,13 +33,39 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
     const kind = body.kind === 'return' ? 'return' : 'sale'
+
+    // Who rang it, and what each item cost the pharmacy at that moment, so the
+    // margin stays true even if a price or a cost changes later.
+    const { data: staff } = await supabaseAdmin
+      .from('users')
+      .select('name')
+      .eq('id', auth.id)
+      .maybeSingle()
+
+    const lines = Array.isArray(body.items) ? body.items : []
+    const ids = lines.map((line: { id?: string; product_id?: string }) =>
+      String(line?.id ?? line?.product_id ?? '')
+    )
+    const { data: products } = ids.filter(Boolean).length
+      ? await supabaseAdmin.from('products').select('id,cost_box').in('id', ids.filter(Boolean))
+      : { data: [] as { id: string; cost_box: number | null }[] }
+    const costOf = new Map((products ?? []).map((row) => [String(row.id), row.cost_box]))
+
+    const items = lines.map((line: Record<string, unknown>) => {
+      const id = String(line?.id ?? line?.product_id ?? '')
+      const cost = costOf.get(id)
+      return { ...line, cost: cost === null || cost === undefined ? null : Number(cost) }
+    })
+
     const { data, error } = await supabaseAdmin
       .from('sales')
       .insert({
         total: Number(body.total) || 0,
         kind,
-        items: Array.isArray(body.items) ? body.items : null,
+        items,
         note: body.note ? String(body.note).slice(0, 200) : null,
+        user_id: auth.id ?? null,
+        user_name: staff?.name ?? null,
       })
       .select()
       .single()
@@ -50,7 +76,6 @@ export async function POST(request: NextRequest) {
     // in one atomic step per product, so two tills selling at once cannot lose a
     // count. Products the pharmacy has never counted are left alone.
     const movement = kind === 'return' ? 1 : -1
-    const lines = Array.isArray(body.items) ? body.items : []
     const adjusted: { id: string; stock: number }[] = []
     for (const line of lines) {
       const productId = String(line?.id ?? line?.product_id ?? '')
