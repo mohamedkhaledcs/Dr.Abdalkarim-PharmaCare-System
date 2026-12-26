@@ -58,6 +58,7 @@ export default function DashboardPage() {
     }[]
   >([])
   const [batchForm, setBatchForm] = useState({ batch_no: '', expiry_date: '', quantity: 1 })
+  const [pendingOrders, setPendingOrders] = useState(0)
   const [totalProducts, setTotalProducts] = useState(0)
   const [users, setUsers] = useState<User[]>([])
   const [orders, setOrders] = useState<Order[]>([])
@@ -145,6 +146,28 @@ export default function DashboardPage() {
     }
     loadData()
   }, [activeTab])
+
+  // A new order should not wait for someone to open a tab. This asks the server
+  // every minute and puts the count where the eye lands.
+  useEffect(() => {
+    let alive = true
+    const check = async () => {
+      try {
+        const res = await api.get('/orders')
+        if (!alive) return
+        const list = Array.isArray(res.data) ? res.data : []
+        setPendingOrders(list.filter((order: Order) => order.status === 'pending').length)
+      } catch {
+        /* a failed check leaves the last known count alone */
+      }
+    }
+    check()
+    const timer = setInterval(check, 60000)
+    return () => {
+      alive = false
+      clearInterval(timer)
+    }
+  }, [])
 
   const handleProductSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -379,6 +402,11 @@ export default function DashboardPage() {
           }`}
         >
           الطلبات
+          {pendingOrders > 0 && (
+            <span className="mr-2 inline-flex items-center justify-center rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white">
+              {pendingOrders}
+            </span>
+          )}
         </button>
         <button
           onClick={() => setActiveTab('sales')}
@@ -411,6 +439,20 @@ export default function DashboardPage() {
           التقارير
         </button>
       </div>
+      {pendingOrders > 0 && (
+        <button
+          onClick={() => setActiveTab('orders')}
+          className="mb-5 flex w-full items-center justify-between rounded-2xl border border-red-100 bg-red-50 px-5 py-3 text-right"
+        >
+          <span className="text-sm font-bold text-red-700">
+            {pendingOrders === 1
+              ? 'لديك طلب جديد بانتظار التأكيد'
+              : `لديك ${pendingOrders} طلبات بانتظار التأكيد`}
+          </span>
+          <span className="text-xs font-semibold text-red-700 underline">اعرض الطلبات</span>
+        </button>
+      )}
+
       {/* Tab Content */}
       {activeTab === 'products' && (
         <div>
