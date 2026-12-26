@@ -25,6 +25,7 @@ interface FormData {
   price_strip: number
   strips_per_box: number
   stock: number
+  min_stock: number
   image: string
 }
 
