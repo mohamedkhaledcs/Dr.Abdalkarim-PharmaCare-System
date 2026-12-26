@@ -27,6 +27,8 @@ export interface Product {
   stock_tracked?: boolean
   /** the level under which the product shows as needing a reorder */
   min_stock?: number
+  /** what the pharmacy pays per box; empty means the margin is not known yet */
+  cost_box?: number | null
   image?: string
   barcode?: string
   created_at: string
@@ -59,6 +61,17 @@ export interface Sale {
   total: number
   created_at: string
   invoice_number?: string
+  kind?: 'sale' | 'return'
+  items?: {
+    id?: string
+    name?: string
+    quantity?: number
+    type?: string
+    unit_price?: number
+    cost?: number
+  }[]
+  user_id?: string
+  user_name?: string
 }
 
 export interface Return {

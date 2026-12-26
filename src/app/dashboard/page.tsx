@@ -26,6 +26,7 @@ interface FormData {
   strips_per_box: number
   stock: number
   min_stock: number
+  cost_box: number
   image: string
 }
 
@@ -71,6 +72,7 @@ export default function DashboardPage() {
     strips_per_box: 1,
     stock: 0,
     min_stock: 5,
+    cost_box: 0,
     image: '',
   })
   const [userFormData, setUserFormData] = useState<UserFormData>({
@@ -157,6 +159,7 @@ export default function DashboardPage() {
         strips_per_box: 1,
         stock: 0,
         min_stock: 5,
+        cost_box: 0,
         image: '',
       })
       const updated = await api.get('/products?limit=200')
@@ -216,6 +219,7 @@ export default function DashboardPage() {
       strips_per_box: product.strips_per_box,
       stock: product.stock,
       min_stock: product.min_stock ?? 5,
+      cost_box: product.cost_box ?? 0,
       image: product.image || '',
     })
     setEditingId(product.id)
@@ -388,6 +392,7 @@ export default function DashboardPage() {
                   strips_per_box: 1,
                   stock: 0,
                   min_stock: 5,
+                  cost_box: 0,
                   image: '',
                 })
               }}
@@ -466,6 +471,16 @@ export default function DashboardPage() {
                               <div className="font-medium text-gray-400 text-xs">
                                 {product.price_strip} <span className="text-[9px]">ج.م/شريط</span>
                               </div>
+                              {product.cost_box ? (
+                                <div className="text-[11px] text-gray-500">
+                                  الربح{' '}
+                                  <span className="font-semibold text-green-700">
+                                    {formatPrice(
+                                      Number(product.price_box) - Number(product.cost_box)
+                                    )}
+                                  </span>
+                                </div>
+                              ) : null}
                             </div>
                           </td>
                           <td className="px-6 py-4">
@@ -594,6 +609,12 @@ export default function DashboardPage() {
                   type="number"
                   value={formData.min_stock}
                   onChange={(e) => setFormData({ ...formData, min_stock: Number(e.target.value) })}
+                />
+                <Input
+                  label="سعر التكلفة للعلبة (اختياري)"
+                  type="number"
+                  value={formData.cost_box}
+                  onChange={(e) => setFormData({ ...formData, cost_box: Number(e.target.value) })}
                 />
                 <div className="md:col-span-2">
                   <Input
@@ -849,6 +870,40 @@ export default function DashboardPage() {
                   </p>
                   <p className="mt-1 text-xs text-gray-400">بعد خصم المرتجعات</p>
                 </Card>
+                <Card className="p-4">
+                  <p className="text-xs text-gray-500">ربح اليوم</p>
+                  {(() => {
+                    const costOf = (list: typeof sales) =>
+                      list.reduce(
+                        (sum, sale) =>
+                          sum +
+                          (sale.items ?? []).reduce(
+                            (line, item) =>
+                              item.cost === null || item.cost === undefined
+                                ? line
+                                : line + Number(item.cost) * Number(item.quantity ?? 0),
+                            0
+                          ),
+                        0
+                      )
+                    const known = sales.some((sale) =>
+                      (sale.items ?? []).some(
+                        (item) => item.cost !== null && item.cost !== undefined
+                      )
+                    )
+                    if (!known) {
+                      return (
+                        <p className="mt-1 text-sm font-semibold text-gray-500">غير معروف بعد</p>
+                      )
+                    }
+                    const profit =
+                      salesTotal - returnsTotal - costOf(todaySales) + costOf(todayReturns)
+                    return (
+                      <p className="mt-1 text-xl font-bold text-green-700">{formatPrice(profit)}</p>
+                    )
+                  })()}
+                  <p className="mt-1 text-xs text-gray-400">بعد التكلفة والمرتجعات</p>
+                </Card>
               </div>
             )
           })()}
@@ -863,6 +918,7 @@ export default function DashboardPage() {
                     <th className="px-4 py-3 text-right font-medium">النوع</th>
                     <th className="px-4 py-3 text-right font-medium">الأصناف</th>
                     <th className="px-4 py-3 text-right font-medium">القيمة</th>
+                    <th className="px-4 py-3 text-right font-medium">الكاشير</th>
                     <th className="px-4 py-3 text-right font-medium">الوقت</th>
                   </tr>
                 </thead>
@@ -889,6 +945,9 @@ export default function DashboardPage() {
                         </td>
                         <td className="px-4 py-3 font-semibold text-gray-900">
                           {formatPrice(sale.total)}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-gray-600">
+                          {sale.user_name || 'غير مسجل'}
                         </td>
                         <td className="px-4 py-3 text-xs text-gray-500">
                           {new Date(sale.created_at).toLocaleString('ar-EG')}
