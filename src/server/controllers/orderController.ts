@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { OrderService } from '../services/orderService'
 import { authMiddleware, roleMiddleware } from '../middlewares/auth'
 import { invoiceNumbers } from '../services/invoiceNumberService'
+import { supabaseAdmin } from '@/lib/supabase'
+import { isOrderableOnline } from '@/lib/otcAllowlist'
 
 const orderService = new OrderService()
 
@@ -29,6 +31,30 @@ export async function createOrder(request: NextRequest) {
     }
     if (!orderData.phone || String(orderData.phone).replace(/\D/g, '').length !== 11) {
       return NextResponse.json({ error: 'رقم الهاتف غير صحيح' }, { status: 400 })
+    }
+
+    // A prescription-only medicine is dispensed at the pharmacy and can never be
+    // ordered online, whatever the page in front of the customer allowed.
+    const productIds = items.map((item: { product_id?: string }) => String(item.product_id ?? ''))
+    const { data: orderedProducts } = await supabaseAdmin
+      .from('products')
+      .select('id,name')
+      .in('id', productIds.filter(Boolean))
+
+    const uniqueIds = new Set(productIds.filter(Boolean))
+    if ((orderedProducts ?? []).length !== uniqueIds.size) {
+      return NextResponse.json({ error: 'منتج غير موجود في الكتالوج' }, { status: 400 })
+    }
+
+    const blocked = (orderedProducts ?? []).filter((product) => !isOrderableOnline(product))
+    if (blocked.length > 0) {
+      return NextResponse.json(
+        {
+          error: `يُصرف بوصفة طبية من الصيدلية: ${blocked.map((p) => p.name).join('، ')}`,
+          prescription_only: blocked.map((p) => p.name),
+        },
+        { status: 400 }
+      )
     }
 
     const newOrder = await orderService.createOrder({ ...orderData, user_id: userId }, items)

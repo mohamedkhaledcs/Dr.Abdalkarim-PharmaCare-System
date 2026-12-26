@@ -9,6 +9,7 @@ import { useUserStore } from '@/store/userStore'
 import { formatPrice } from '@/lib/format'
 import { categoryLabel } from '@/lib/categoryLabels'
 import { PHARMACY_WHATSAPP, hasPharmacyWhatsApp } from '@/lib/pharmacy'
+import { isOrderableOnline } from '@/lib/otcAllowlist'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import Card from '@/components/ui/Card'
@@ -27,6 +28,11 @@ export default function CartPage() {
     address: '',
   })
   const router = useRouter()
+
+  // Prescription-only medicines cannot be ordered online at all, so an order that
+  // holds one is stopped here before it is sent anywhere.
+  const prescriptionItems = items.filter((item) => !isOrderableOnline(item.product))
+  const hasPrescriptionItem = prescriptionItems.length > 0
 
   const total = getTotal()
   const itemCount = items.length
@@ -384,10 +390,25 @@ export default function CartPage() {
               ))}
             </div>
 
+            {hasPrescriptionItem && (
+              <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                <p className="text-sm font-bold text-amber-900 mb-1">
+                  في سلتك دواء يُصرف بوصفة طبية
+                </p>
+                <p className="text-xs text-amber-800 leading-relaxed mb-2">
+                  لا يمكن طلب هذه الأصناف أونلاين:{' '}
+                  {prescriptionItems.map((i) => i.product.name).join('، ')}
+                </p>
+                <p className="text-xs text-amber-800 leading-relaxed">
+                  أزلها من السلة لتأكيد الطلب، أو أحضر الوصفة إلى الصيدلية.
+                </p>
+              </div>
+            )}
+
             {orderType === 'whatsapp' ? (
               <Button
                 onClick={generateWhatsAppMessage}
-                disabled={loading || !userInfo.name || !userInfo.phone}
+                disabled={loading || hasPrescriptionItem || !userInfo.name || !userInfo.phone}
                 className="w-full py-4 font-bold text-white transition-all bg-[#25D366] rounded-xl hover:bg-[#20bd5a] hover:shadow-[0_8px_20px_rgba(37,211,102,0.3)] shadow-[0_4px_10px_rgba(37,211,102,0.2)]"
               >
                 ارسال عبر الواتساب
@@ -395,7 +416,7 @@ export default function CartPage() {
             ) : (
               <Button
                 onClick={handleSystemOrder}
-                disabled={loading || !userInfo.name || !userInfo.phone}
+                disabled={loading || hasPrescriptionItem || !userInfo.name || !userInfo.phone}
                 className="w-full py-4 font-bold text-white transition-all rounded-xl bg-primary hover:bg-primary/90 hover:shadow-lg shadow-md"
               >
                 {loading ? 'جاري التنفيذ...' : 'تأكيد الطلب من النظام'}

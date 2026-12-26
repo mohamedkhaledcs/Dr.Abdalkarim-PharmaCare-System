@@ -4,6 +4,7 @@ import Button from '@/components/ui/Button'
 import { HighlightText } from '@/components/ui/HighlightText'
 import { categoryLabel } from '@/lib/categoryLabels'
 import { formatPrice } from '@/lib/format'
+import { isOrderableOnline } from '@/lib/otcAllowlist'
 
 interface ProductCardProps {
   product: Product
@@ -12,6 +13,7 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product, searchQuery, onAddToCart }: ProductCardProps) {
+  const orderable = isOrderableOnline(product)
   const stockKnown = product.stock_known !== false
   const isOutOfStock = stockKnown && product.stock === 0
   const isLimited = stockKnown && product.stock > 0 && product.stock <= 10
@@ -97,7 +99,13 @@ export default function ProductCard({ product, searchQuery, onAddToCart }: Produ
             )}
           </div>
 
-          {onAddToCart && (
+          {!orderable && (
+            <p className="w-full rounded-xl border border-gray-100 bg-gray-50 py-2.5 text-center text-[12px] font-semibold text-gray-600">
+              يُصرف بوصفة طبية من الصيدلية
+            </p>
+          )}
+
+          {onAddToCart && orderable && (
             <Button
               onClick={() => onAddToCart(product)}
               disabled={isOutOfStock}

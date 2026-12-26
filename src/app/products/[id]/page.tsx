@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { categoryLabel } from '@/lib/categoryLabels'
 import { formatPrice } from '@/lib/format'
 import { isPublicProduct } from '@/lib/publicCatalog'
+import { isOrderableOnline } from '@/lib/otcAllowlist'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { Product } from '@/types'
@@ -91,6 +92,10 @@ export default function ProductPage({ params }: ProductPageProps) {
   const price = product.price_box || 0
   // Hospital-only drugs stay in the catalog but are not sold through the shop.
   const counterOnly = !isPublicProduct(product)
+  // Anything not on the Egyptian OTC list needs a prescription and is dispensed
+  // at the pharmacy, so it cannot be ordered online.
+  const needsPrescription = !isOrderableOnline(product)
+  const canOrder = !counterOnly && !needsPrescription
   const stockKnown = product.stock_known !== false
   const isOutOfStock = stockKnown && product.stock === 0
 
@@ -169,7 +174,17 @@ export default function ProductPage({ params }: ProductPageProps) {
               </div>
             )}
 
-            {!counterOnly && (
+            {!counterOnly && needsPrescription && (
+              <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                <p className="text-sm font-bold text-gray-900 mb-1">يُصرف بوصفة طبية</p>
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  هذا الدواء يُصرف من داخل الصيدلية بوصفة طبية، ولا يمكن طلبه أونلاين. تعال بالوصفة
+                  أو اتصل بنا.
+                </p>
+              </div>
+            )}
+
+            {canOrder && (
               <>
                 <div className="flex items-center gap-4 mb-6">
                   <label className="text-sm font-medium text-gray-700 w-16">الكمية:</label>
@@ -268,7 +283,7 @@ export default function ProductPage({ params }: ProductPageProps) {
         </div>
       </div>
 
-      {!counterOnly && (
+      {canOrder && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-100 bg-white/95 backdrop-blur px-4 py-3 md:hidden">
           <div className="mx-auto flex max-w-md items-center gap-3">
             <div>
