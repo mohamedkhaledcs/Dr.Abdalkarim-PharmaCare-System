@@ -36,11 +36,12 @@ interface UserFormData {
 }
 
 export default function DashboardPage() {
-  const [activeTab, setActiveTab] = useState<'products' | 'users' | 'orders' | 'reports' | 'sales'>(
-    'products'
-  )
+  const [activeTab, setActiveTab] = useState<
+    'products' | 'users' | 'orders' | 'reports' | 'sales' | 'stock'
+  >('products')
   const [activeSubTab, setActiveSubTab] = useState<'list' | 'add' | 'edit'>('list')
   const [products, setProducts] = useState<Product[]>([])
+  const [lowStock, setLowStock] = useState<Product[]>([])
   const [totalProducts, setTotalProducts] = useState(0)
   const [users, setUsers] = useState<User[]>([])
   const [orders, setOrders] = useState<Order[]>([])
@@ -68,6 +69,7 @@ export default function DashboardPage() {
     price_strip: 0,
     strips_per_box: 1,
     stock: 0,
+    min_stock: 5,
     image: '',
   })
   const [userFormData, setUserFormData] = useState<UserFormData>({
@@ -108,6 +110,9 @@ export default function DashboardPage() {
         } else if (activeTab === 'sales') {
           const res = await api.get('/sales')
           setSales(res.data)
+        } else if (activeTab === 'stock') {
+          const res = await api.get('/products/low-stock')
+          setLowStock(res.data)
         }
       } catch (err) {
         console.error(`[Dashboard] Load ${activeTab} error`, err)
@@ -327,6 +332,16 @@ export default function DashboardPage() {
           }`}
         >
           المبيعات والمرتجعات
+        </button>
+        <button
+          onClick={() => setActiveTab('stock')}
+          className={`px-4 py-2 border-b-2 font-medium text-sm ${
+            activeTab === 'stock'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          المخزون
         </button>
         <button
           onClick={() => setActiveTab('reports')}
@@ -564,11 +579,17 @@ export default function DashboardPage() {
                   required
                 />
                 <Input
-                  label="الكمية المتاحة"
+                  label="الكمية المتاحة (بالعلبة)"
                   type="number"
                   value={formData.stock}
                   onChange={(e) => setFormData({ ...formData, stock: Number(e.target.value) })}
                   required
+                />
+                <Input
+                  label="الحد الأدنى قبل التنبيه"
+                  type="number"
+                  value={formData.min_stock}
+                  onChange={(e) => setFormData({ ...formData, min_stock: Number(e.target.value) })}
                 />
                 <div className="md:col-span-2">
                   <Input
@@ -874,6 +895,42 @@ export default function DashboardPage() {
                 </tbody>
               </table>
             </Card>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'stock' && (
+        <div>
+          <h2 className="text-xl font-bold mb-2">المخزون</h2>
+          <p className="text-sm text-gray-500 mb-4">
+            الأصناف التي وصلت إلى حدها الأدنى أو أقل. تظهر هنا فقط الأصناف التي عدّدتها، لأن الباقي
+            لم يُعدّ بعد.
+          </p>
+          {lowStock.length === 0 ? (
+            <Card>لا يوجد صنف عند الحد الأدنى</Card>
+          ) : (
+            <div className="space-y-3">
+              {lowStock.map((product) => (
+                <Card key={product.id} className="p-4">
+                  <div className="flex justify-between items-start gap-4">
+                    <div>
+                      <h3 className="font-bold">{product.name}</h3>
+                      <p className="text-xs text-gray-500 mt-1">
+                        {categoryLabel(product.category)}
+                      </p>
+                    </div>
+                    <div className="text-left shrink-0">
+                      <p
+                        className={`text-sm font-bold ${product.stock <= 0 ? 'text-red-600' : 'text-orange-600'}`}
+                      >
+                        {product.stock <= 0 ? 'نفذ' : `باقي ${product.stock} علبة`}
+                      </p>
+                      <p className="text-xs text-gray-500">الحد الأدنى {product.min_stock}</p>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
           )}
         </div>
       )}

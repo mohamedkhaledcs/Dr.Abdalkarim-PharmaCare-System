@@ -46,13 +46,37 @@ export async function POST(request: NextRequest) {
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
+    // A sale takes stock off the shelf and a return puts it back. The move happens
+    // in one atomic step per product, so two tills selling at once cannot lose a
+    // count. Products the pharmacy has never counted are left alone.
+    const movement = kind === 'return' ? 1 : -1
+    const lines = Array.isArray(body.items) ? body.items : []
+    const adjusted: { id: string; stock: number }[] = []
+    for (const line of lines) {
+      const productId = String(line?.id ?? line?.product_id ?? '')
+      const quantity = Number(line?.quantity ?? 0)
+      if (!productId || !Number.isFinite(quantity) || quantity <= 0) continue
+      const perBox = Math.max(1, Number(line?.strips_per_box ?? 1))
+      const delta = line?.type === 'strip' ? (quantity / perBox) * movement : quantity * movement
+      const { data: stock, error: adjustError } = await supabaseAdmin.rpc('adjust_product_stock', {
+        p_id: productId,
+        p_delta: delta,
+      })
+      if (adjustError) {
+        console.error('[Sales] stock not adjusted for', productId, adjustError.message)
+        continue
+      }
+      if (stock !== null && stock !== undefined)
+        adjusted.push({ id: productId, stock: Number(stock) })
+    }
+
     // The receipt prints the number the counter gave this sale, so the paper and
     // the record carry the same one.
     const number = await invoiceNumber('sales', {
       id: String(data.id),
       created_at: data.created_at,
     })
-    return NextResponse.json({ ...data, invoice_number: number }, { status: 201 })
+    return NextResponse.json({ ...data, invoice_number: number, stock: adjusted }, { status: 201 })
   } catch (error) {
     return NextResponse.json({ error: String(error) }, { status: 500 })
   }

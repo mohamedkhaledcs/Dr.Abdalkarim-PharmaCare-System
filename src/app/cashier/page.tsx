@@ -133,10 +133,12 @@ export default function CashierPage() {
       .join('')
 
     const items = cart.map((item) => ({
+      id: item.product.id,
       name: item.product.name,
       quantity: item.quantity,
       type: item.type,
       unit_price: getUnitPrice(item),
+      strips_per_box: item.product.strips_per_box,
     }))
     const total = getTotal()
     const receiptTitle = isReturn ? 'إشعار مرتجع' : 'فاتورة'
