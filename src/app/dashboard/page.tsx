@@ -39,7 +39,7 @@ interface UserFormData {
 
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<
-    'products' | 'users' | 'orders' | 'reports' | 'sales' | 'stock'
+    'products' | 'users' | 'orders' | 'reports' | 'sales' | 'stock' | 'prescriptions'
   >('products')
   const [activeSubTab, setActiveSubTab] = useState<'list' | 'add' | 'edit'>('list')
   const [products, setProducts] = useState<Product[]>([])
@@ -59,6 +59,16 @@ export default function DashboardPage() {
   >([])
   const [batchForm, setBatchForm] = useState({ batch_no: '', expiry_date: '', quantity: 1 })
   const [pendingOrders, setPendingOrders] = useState(0)
+  const [prescriptions, setPrescriptions] = useState<
+    {
+      id: string
+      name?: string | null
+      phone: string
+      note?: string | null
+      created_at: string
+      image_url?: string | null
+    }[]
+  >([])
   const [totalProducts, setTotalProducts] = useState(0)
   const [users, setUsers] = useState<User[]>([])
   const [orders, setOrders] = useState<Order[]>([])
@@ -129,6 +139,9 @@ export default function DashboardPage() {
         } else if (activeTab === 'sales') {
           const res = await api.get('/sales')
           setSales(res.data)
+        } else if (activeTab === 'prescriptions') {
+          const res = await api.get('/prescriptions')
+          setPrescriptions(res.data)
         } else if (activeTab === 'stock') {
           const res = await api.get('/products/low-stock')
           setLowStock(res.data)
@@ -417,6 +430,16 @@ export default function DashboardPage() {
           }`}
         >
           المبيعات والمرتجعات
+        </button>
+        <button
+          onClick={() => setActiveTab('prescriptions')}
+          className={`px-4 py-2 border-b-2 font-medium text-sm ${
+            activeTab === 'prescriptions'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          الوصفات
         </button>
         <button
           onClick={() => setActiveTab('stock')}
@@ -1102,6 +1125,47 @@ export default function DashboardPage() {
                 </tbody>
               </table>
             </Card>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'prescriptions' && (
+        <div>
+          <h2 className="text-xl font-bold mb-2">الوصفات المرسلة</h2>
+          <p className="text-sm text-gray-500 mb-4">
+            صور الوصفات التي أرسلها العملاء من صفحة "أرسل وصفتك".
+          </p>
+          {prescriptions.length === 0 ? (
+            <Card>لا توجد وصفات بعد</Card>
+          ) : (
+            <div className="space-y-3">
+              {prescriptions.map((item) => (
+                <Card key={item.id} className="p-4">
+                  <div className="flex justify-between items-start gap-4">
+                    <div>
+                      <p className="font-bold text-gray-900">{item.name || 'بدون اسم'}</p>
+                      <p dir="ltr" className="text-sm text-gray-700 text-right">
+                        {item.phone}
+                      </p>
+                      {item.note && <p className="text-xs text-gray-600 mt-1">{item.note}</p>}
+                      <p className="text-xs text-gray-400 mt-1">
+                        {formatDate(item.created_at)} - {formatTime(item.created_at)}
+                      </p>
+                    </div>
+                    {item.image_url && (
+                      <a
+                        href={item.image_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="shrink-0 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white"
+                      >
+                        اعرض الصورة
+                      </a>
+                    )}
+                  </div>
+                </Card>
+              ))}
+            </div>
           )}
         </div>
       )}
