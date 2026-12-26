@@ -44,6 +44,20 @@ export default function DashboardPage() {
   const [activeSubTab, setActiveSubTab] = useState<'list' | 'add' | 'edit'>('list')
   const [products, setProducts] = useState<Product[]>([])
   const [lowStock, setLowStock] = useState<Product[]>([])
+  const [batches, setBatches] = useState<
+    { id: string; batch_no?: string | null; expiry_date?: string | null; quantity: number }[]
+  >([])
+  const [expiring, setExpiring] = useState<
+    {
+      id: string
+      product_name: string
+      batch_no?: string | null
+      expiry_date?: string | null
+      quantity: number
+      days_left: number
+    }[]
+  >([])
+  const [batchForm, setBatchForm] = useState({ batch_no: '', expiry_date: '', quantity: 1 })
   const [totalProducts, setTotalProducts] = useState(0)
   const [users, setUsers] = useState<User[]>([])
   const [orders, setOrders] = useState<Order[]>([])
@@ -117,6 +131,8 @@ export default function DashboardPage() {
         } else if (activeTab === 'stock') {
           const res = await api.get('/products/low-stock')
           setLowStock(res.data)
+          const exp = await api.get('/batches/expiring?days=90').catch(() => null)
+          if (exp?.data) setExpiring(exp.data)
         }
       } catch (err) {
         console.error(`[Dashboard] Load ${activeTab} error`, err)
@@ -225,6 +241,39 @@ export default function DashboardPage() {
     })
     setEditingId(product.id)
     setActiveSubTab('edit')
+    api
+      .get(`/products/${product.id}/batches`)
+      .then((res) => setBatches(res.data ?? []))
+      .catch(() => setBatches([]))
+  }
+
+  const addBatch = async () => {
+    if (!editingId || !batchForm.quantity) return
+    try {
+      await api.post(`/products/${editingId}/batches`, {
+        batch_no: batchForm.batch_no,
+        expiry_date: batchForm.expiry_date || null,
+        quantity: batchForm.quantity,
+      })
+      const res = await api.get(`/products/${editingId}/batches`)
+      setBatches(res.data ?? [])
+      setBatchForm({ batch_no: '', expiry_date: '', quantity: 1 })
+      setError('تمت إضافة الدفعة وتحديث الكمية')
+    } catch (err: any) {
+      setError(err.response?.data?.error || 'تعذر إضافة الدفعة')
+    }
+  }
+
+  const removeBatch = async (batchId: string) => {
+    if (!editingId) return
+    try {
+      await api.delete(`/products/${editingId}/batches?batchId=${batchId}`)
+      const res = await api.get(`/products/${editingId}/batches`)
+      setBatches(res.data ?? [])
+      setError('تم حذف الدفعة وتحديث الكمية')
+    } catch (err: any) {
+      setError(err.response?.data?.error || 'تعذر حذف الدفعة')
+    }
   }
 
   const handleUserEdit = (userData: User) => {
@@ -657,6 +706,58 @@ export default function DashboardPage() {
                   value={formData.image}
                   onChange={(e) => setFormData({ ...formData, image: e.target.value })}
                 />
+                <div className="md:col-span-2 border-t border-gray-100 pt-4">
+                  <h3 className="text-sm font-bold text-gray-900 mb-2">الدفعات وتواريخ الصلاحية</h3>
+                  {batches.length === 0 ? (
+                    <p className="text-xs text-gray-500 mb-3">لا توجد دفعات مسجلة لهذا الصنف</p>
+                  ) : (
+                    <div className="space-y-2 mb-3">
+                      {batches.map((batch) => (
+                        <div
+                          key={batch.id}
+                          className="flex items-center justify-between rounded-xl border border-gray-100 bg-gray-50 px-3 py-2 text-xs"
+                        >
+                          <span className="font-semibold text-gray-800">
+                            {batch.batch_no || 'بدون رقم'} · {batch.expiry_date || 'بدون تاريخ'} ·{' '}
+                            {batch.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => removeBatch(batch.id)}
+                            className="text-red-600 font-semibold"
+                          >
+                            حذف
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
+                    <Input
+                      label="رقم الدفعة"
+                      value={batchForm.batch_no}
+                      onChange={(e) => setBatchForm({ ...batchForm, batch_no: e.target.value })}
+                    />
+                    <Input
+                      label="تاريخ الانتهاء"
+                      type="date"
+                      value={batchForm.expiry_date}
+                      onChange={(e) => setBatchForm({ ...batchForm, expiry_date: e.target.value })}
+                    />
+                    <Input
+                      label="الكمية"
+                      type="number"
+                      value={batchForm.quantity}
+                      onChange={(e) =>
+                        setBatchForm({ ...batchForm, quantity: Number(e.target.value) })
+                      }
+                    />
+                    <Button type="button" onClick={addBatch}>
+                      إضافة دفعة
+                    </Button>
+                  </div>
+                </div>
+
                 <div className="md:col-span-2 flex gap-2">
                   <Button type="submit" disabled={submitLoading}>
                     {submitLoading ? 'جاري الحفظ...' : 'حفظ'}
@@ -970,6 +1071,36 @@ export default function DashboardPage() {
             الأصناف التي وصلت إلى حدها الأدنى أو أقل. تظهر هنا فقط الأصناف التي عدّدتها، لأن الباقي
             لم يُعدّ بعد.
           </p>
+          {expiring.length > 0 && (
+            <div className="mb-8">
+              <h3 className="text-lg font-bold mb-3">تنتهي صلاحيتها خلال 90 يومًا</h3>
+              <div className="space-y-2">
+                {expiring.map((batch) => (
+                  <Card key={batch.id} className="p-3">
+                    <div className="flex justify-between items-center gap-3">
+                      <div>
+                        <p className="font-semibold text-sm">{batch.product_name}</p>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          {batch.batch_no ? `دفعة ${batch.batch_no} · ` : ''}
+                          {batch.expiry_date}
+                        </p>
+                      </div>
+                      <span
+                        className={`text-xs font-bold shrink-0 ${batch.days_left <= 30 ? 'text-red-600' : 'text-orange-600'}`}
+                      >
+                        {batch.days_left < 0
+                          ? 'منتهية'
+                          : batch.days_left === 0
+                            ? 'تنتهي اليوم'
+                            : `باقي ${batch.days_left} يوم`}
+                      </span>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+
           {lowStock.length === 0 ? (
             <Card>لا يوجد صنف عند الحد الأدنى</Card>
           ) : (
