@@ -52,7 +52,8 @@ export default function DashboardPage() {
       id: string
       total: number
       kind?: string
-      items?: { name: string; quantity: number }[]
+      items?: { id?: string; name: string; quantity: number; cost?: number | null }[]
+      user_name?: string | null
       created_at: string
     }[]
   >([])
