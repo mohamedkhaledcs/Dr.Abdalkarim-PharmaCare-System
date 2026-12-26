@@ -61,6 +61,21 @@ export async function countProducts(_request: NextRequest) {
   }
 }
 
+// What the pharmacy is about to run out of: tracked products at or under the
+// level it set for them.
+export async function getLowStock(request: NextRequest) {
+  const auth = await staffMiddleware(request)
+  if (auth instanceof NextResponse) return auth
+
+  try {
+    const products = await productService.getLowStockProducts(200)
+    return NextResponse.json(products)
+  } catch (error) {
+    console.error('[ProductController] Error fetching low stock:', error)
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+  }
+}
+
 export async function setBarcode(request: NextRequest) {
   const auth = await staffMiddleware(request)
   if (auth instanceof NextResponse) return auth

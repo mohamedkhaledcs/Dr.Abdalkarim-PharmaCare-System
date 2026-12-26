@@ -20,9 +20,12 @@ function mapRow(row: ProductRow): Product {
     price_strip: Number(row.price_strip ?? 0),
     strips_per_box: Number(row.strips_per_box ?? 1),
     stock: Number(row.stock ?? 0),
-    // The catalog arrived with no stock at all, so a zero means "not recorded".
-    // Once the pharmacist enters a number in the dashboard it is real and shows.
-    stock_known: Number(row.stock ?? 0) > 0,
+    // The catalog arrived with no stock at all, so a zero means "never counted".
+    // The flag flips the first time the pharmacist counts the product, and from
+    // then on the quantity is real and a counter sale moves it.
+    stock_known: row.stock_tracked === true,
+    stock_tracked: row.stock_tracked === true,
+    min_stock: Number(row.min_stock ?? 5),
     image: String(row.image ?? ''),
     barcode: row.barcode ? String(row.barcode) : undefined,
     created_at: String(row.created_at ?? new Date().toISOString()),
@@ -156,6 +159,8 @@ export class ProductRepository {
         price_strip: product.price_strip ?? 0,
         strips_per_box: product.strips_per_box ?? 1,
         stock: product.stock ?? 0,
+        min_stock: product.min_stock ?? 5,
+        stock_tracked: product.stock_tracked ?? false,
         image: product.image ?? '',
       })
       .select()
@@ -182,11 +187,15 @@ export class ProductRepository {
       'price_strip',
       'strips_per_box',
       'stock',
+      'min_stock',
       'image',
     ]
     for (const field of fields) {
       if (updates[field] !== undefined) payload[field] = updates[field]
     }
+    // Typing a quantity in the dashboard is the act of counting the product.
+    if (updates.stock !== undefined) payload.stock_tracked = true
+    if (updates.stock_tracked !== undefined) payload.stock_tracked = updates.stock_tracked
 
     const { data, error } = await supabaseAdmin
       .from(TABLE)
@@ -209,6 +218,15 @@ export class ProductRepository {
       return false
     }
     return true
+  }
+
+  async findLowStock(limit = 200): Promise<Product[]> {
+    const { data, error } = await supabaseAdmin.rpc('low_stock_products', { p_limit: limit })
+    if (error) {
+      console.error('[ProductRepository] findLowStock failed:', error.message)
+      return []
+    }
+    return ((data ?? []) as ProductRow[]).map(mapRow)
   }
 
   async countAll(): Promise<number> {

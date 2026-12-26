@@ -10,6 +10,10 @@ export class ProductService {
     return products
   }
 
+  async getLowStockProducts(limit = 200): Promise<Product[]> {
+    return productRepository.findLowStock(limit)
+  }
+
   async countProducts(): Promise<number> {
     return productRepository.countAll()
   }
