@@ -8,7 +8,7 @@ export const categoryLabels: Record<string, string> = {
   Digestive: 'الجهاز الهضمي',
   'Skin Care': 'العناية بالبشرة',
   'Baby Care': 'عناية الطفل',
-  'Mental Health': 'الصحة النفسية والنوم',
+  'Mental Health': 'الصحة النفسية والأعصاب',
   'Bone and Joint': 'العظام والمفاصل',
   'Oncology and Immunity': 'الأورام والمناعة',
   'Women Health': 'صحة المرأة',

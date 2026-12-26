@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { ProductService } from '../services/productService'
-import { roleMiddleware, staffMiddleware } from '../middlewares/auth'
+import { authMiddleware, roleMiddleware, staffMiddleware } from '../middlewares/auth'
+import { isTeamRole } from '@/lib/publicCatalog'
 
 const productService = new ProductService()
 
@@ -8,7 +9,10 @@ export async function getProducts(request: NextRequest) {
   try {
     const limitParam = new URL(request.url).searchParams.get('limit')
     const limit = limitParam ? Math.min(Math.max(Number(limitParam) || 0, 1), 5000) : undefined
-    const products = await productService.getAllProducts(limit)
+    // The shop sees only what it sells; the team sees the whole catalog.
+    const auth = await authMiddleware(request)
+    const includeHidden = !(auth instanceof NextResponse) && isTeamRole(auth.role)
+    const products = await productService.getAllProducts(limit, includeHidden)
 
     if (!products || products.length === 0) {
       console.warn('[ProductController] No products found in database')

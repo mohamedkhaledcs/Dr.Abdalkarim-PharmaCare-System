@@ -1,4 +1,5 @@
 import { supabaseAdmin } from '@/lib/supabase'
+import { PUBLIC_PRICE_LIMIT } from '@/lib/publicCatalog'
 import { Product } from '@/types'
 
 const TABLE = 'products'
@@ -27,18 +28,19 @@ function mapRow(row: ProductRow): Product {
 }
 
 export class ProductRepository {
-  async findAll(limit?: number): Promise<Product[]> {
+  async findAll(limit?: number, includeHidden = false): Promise<Product[]> {
     // Supabase returns at most 1000 rows per request, so page through the table.
     const pageSize = Math.min(limit ?? 1000, 1000)
     const rows: ProductRow[] = []
 
     for (let from = 0; ; from += pageSize) {
-      const { data, error } = await supabaseAdmin
+      let query = supabaseAdmin
         .from(TABLE)
         .select('*')
         .order('created_at', { ascending: false })
         .order('id', { ascending: true })
-        .range(from, from + pageSize - 1)
+      if (!includeHidden) query = query.lt('price_box', PUBLIC_PRICE_LIMIT)
+      const { data, error } = await query.range(from, from + pageSize - 1)
 
       if (error) {
         console.error('[ProductRepository] findAll failed:', error.message)
@@ -83,6 +85,7 @@ export class ProductRepository {
       .from(TABLE)
       .select('*', { count: 'exact' })
       .ilike('category', category)
+      .lt('price_box', PUBLIC_PRICE_LIMIT)
     const pattern = ProductRepository.ARABIC_NAME
     return arabic ? base.filter('name', 'imatch', pattern) : base.not('name', 'imatch', pattern)
   }
@@ -247,16 +250,17 @@ export class ProductRepository {
     return data ? mapRow(data) : null
   }
 
-  async search(query: string): Promise<Product[]> {
+  async search(query: string, includeHidden = false): Promise<Product[]> {
     const term = query.trim()
-    if (!term) return this.findAll()
-    const { data, error } = await supabaseAdmin
+    if (!term) return this.findAll(undefined, includeHidden)
+    let request = supabaseAdmin
       .from(TABLE)
       .select('*')
       .or(
         `name.ilike.%${term}%,description.ilike.%${term}%,category.ilike.%${term}%,barcode.eq.${term}`
       )
-      .limit(500)
+    if (!includeHidden) request = request.lt('price_box', PUBLIC_PRICE_LIMIT)
+    const { data, error } = await request.limit(500)
 
     if (error) {
       console.error('[ProductRepository] search failed:', error.message)
