@@ -224,7 +224,7 @@ const FAMILIES: readonly RestrictedFamily[] = [
  * are compared. Folding also turns punctuation into spaces, which is what makes
  * "apo-lorazepam" and "apo lorazepam" the same.
  */
-function fold(text: string): string {
+export function fold(text: string): string {
   return text
     .toLowerCase()
     .replace(/[\u064b-\u0652\u0670\u0640]/g, '')
@@ -242,7 +242,7 @@ function fold(text: string): string {
  * dorzolamide eye drops are not midazolam. The optional "ال" catches the Arabic
  * definite article people put in front of a medicine name.
  */
-function buildPattern(needles: readonly string[]): RegExp | null {
+export function buildPattern(needles: readonly string[]): RegExp | null {
   if (needles.length === 0) return null
   const escaped = needles.map((needle) => fold(needle).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
   return new RegExp(
@@ -292,14 +292,4 @@ export function isRestrictedMedicine(
   product: { name?: string | null; description?: string | null } | null | undefined
 ): boolean {
   return restrictedFamily(product) !== null
-}
-
-/**
- * True when a product may be put in an online order. Everything the shop lists is
- * orderable except the medicines above, which are dispensed at the counter.
- */
-export function isOrderableOnline(
-  product: { name?: string | null; description?: string | null } | null | undefined
-): boolean {
-  return !isRestrictedMedicine(product)
 }

@@ -65,8 +65,11 @@ export default function DashboardPage() {
       name?: string | null
       phone: string
       note?: string | null
+      status?: string | null
       created_at: string
       image_url?: string | null
+      order_id?: string | null
+      order_status?: string | null
     }[]
   >([])
   const [totalProducts, setTotalProducts] = useState(0)
@@ -355,6 +358,18 @@ export default function DashboardPage() {
     } catch (err) {
       console.error('[Dashboard] Update order error', err)
       setError('خطأ في تحديث الطلب')
+    }
+  }
+
+  // The pharmacist's decision on a prescription photo. An order that carries one
+  // waits for this before it goes out.
+  const setPrescriptionStatus = async (id: string, status: 'approved' | 'rejected') => {
+    try {
+      await api.patch(`/prescriptions/${id}`, { status })
+      setPrescriptions((prev) => prev.map((p) => (p.id === id ? { ...p, status } : p)))
+    } catch (err) {
+      console.error('[Dashboard] Update prescription error', err)
+      setError('خطأ في تحديث حالة الوصفة')
     }
   }
 
@@ -1133,7 +1148,8 @@ export default function DashboardPage() {
         <div>
           <h2 className="text-xl font-bold mb-2">الوصفات المرسلة</h2>
           <p className="text-sm text-gray-500 mb-4">
-            صور الوصفات التي أرسلها العملاء من صفحة أرسل وصفتك.
+            صور الوصفات التي أرسلها العملاء، ومنها الوصفات المرفوعة مع طلب أونلاين. راجع الصورة
+            واعتمدها قبل تجهيز الطلب أو تسليمه.
           </p>
           {prescriptions.length === 0 ? (
             <Card>لا توجد وصفات بعد</Card>
@@ -1151,6 +1167,11 @@ export default function DashboardPage() {
                       <p className="text-xs text-gray-400 mt-1">
                         {formatDate(item.created_at)} - {formatTime(item.created_at)}
                       </p>
+                      {item.order_id && (
+                        <p className="mt-2 inline-block rounded-lg bg-amber-50 px-2 py-1 text-[11px] font-bold text-amber-800">
+                          مرتبطة بطلب أونلاين - راجعها قبل التسليم
+                        </p>
+                      )}
                     </div>
                     {item.image_url && (
                       <a
@@ -1162,6 +1183,35 @@ export default function DashboardPage() {
                         اعرض الصورة
                       </a>
                     )}
+                  </div>
+                  <div className="mt-3 flex items-center gap-2 border-t border-gray-100 pt-3">
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                        item.status === 'approved'
+                          ? 'bg-green-50 text-green-700'
+                          : item.status === 'rejected'
+                            ? 'bg-red-50 text-red-700'
+                            : 'bg-gray-100 text-gray-700'
+                      }`}
+                    >
+                      {item.status === 'approved'
+                        ? 'معتمدة'
+                        : item.status === 'rejected'
+                          ? 'مرفوضة'
+                          : 'بانتظار المراجعة'}
+                    </span>
+                    <button
+                      onClick={() => setPrescriptionStatus(item.id, 'approved')}
+                      className="rounded-lg bg-green-600 px-3 py-1.5 text-[11px] font-bold text-white"
+                    >
+                      اعتماد
+                    </button>
+                    <button
+                      onClick={() => setPrescriptionStatus(item.id, 'rejected')}
+                      className="rounded-lg border border-red-200 px-3 py-1.5 text-[11px] font-bold text-red-700"
+                    >
+                      رفض
+                    </button>
                   </div>
                 </Card>
               ))}

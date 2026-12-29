@@ -3,8 +3,7 @@
 import { useState, useEffect } from 'react'
 import { categoryLabel } from '@/lib/categoryLabels'
 import { formatPrice } from '@/lib/format'
-import { isPublicProduct } from '@/lib/publicCatalog'
-import { isOrderableOnline } from '@/lib/restrictedMedicines'
+import { orderingTier } from '@/lib/orderingTiers'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { Product } from '@/types'
@@ -90,13 +89,13 @@ export default function ProductPage({ params }: ProductPageProps) {
   }
 
   const price = product.price_box || 0
-  // Hospital-only drugs stay in the catalog but are not sold through the shop.
-  const counterOnly = !isPublicProduct(product)
-  // The controlled medicines (narcotics, sedatives, stimulants, general
-  // anesthetics and pregabalin) need a prescription and are dispensed at the
-  // pharmacy, so they cannot be ordered online.
-  const needsPrescription = !isOrderableOnline(product)
-  const canOrder = !counterOnly && !needsPrescription
+  // Three ways to buy: delivered like anything else, delivered after the
+  // pharmacist approves the prescription the customer uploads, or collected at
+  // the pharmacy because it is dispensed there and nowhere else.
+  const tier = orderingTier(product)
+  const counterOnly = tier === 'in_store'
+  const needsPrescription = tier === 'prescription'
+  const canOrder = !counterOnly
   const stockKnown = product.stock_known !== false
   const isOutOfStock = stockKnown && product.stock === 0
 
@@ -168,19 +167,20 @@ export default function ProductPage({ params }: ProductPageProps) {
 
             {counterOnly && (
               <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-                <p className="text-sm font-bold text-gray-900 mb-1">يُصرف من داخل الصيدلية</p>
+                <p className="text-sm font-bold text-gray-900 mb-1">يُصرف من داخل الصيدلية فقط</p>
                 <p className="text-xs text-gray-600 leading-relaxed">
-                  هذا الصنف من أدوية الصيدلية التخصصية ولا يُشحن. اطلبه بالهاتف أو من داخل الصيدلية.
+                  هذا الصنف بيتصرف من داخل الصيدلية بالوصفة، ومش متاح للطلب أونلاين. تعال
+                  بالوصفة أو كلمنا عليه.
                 </p>
               </div>
             )}
 
-            {!counterOnly && needsPrescription && (
-              <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-                <p className="text-sm font-bold text-gray-900 mb-1">يُصرف بوصفة طبية</p>
-                <p className="text-xs text-gray-600 leading-relaxed">
-                  هذا الدواء يُصرف من داخل الصيدلية بوصفة طبية، ولا يمكن طلبه أونلاين. تعال بالوصفة
-                  أو اتصل بنا.
+            {needsPrescription && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+                <p className="text-sm font-bold text-amber-900 mb-1">يحتاج وصفة طبية</p>
+                <p className="text-xs text-amber-800 leading-relaxed">
+                  اطلبه أونلاين عادي، لكن ارفع صورة الوصفة مع الطلب. الصيدلي يراجعها قبل
+                  التوصيل، ولو الوصفة مش واضحة أو مش سارية بنكلمك قبل ما نجهزه.
                 </p>
               </div>
             )}

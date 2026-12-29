@@ -3,8 +3,7 @@ import { OrderService } from '../services/orderService'
 import { authMiddleware, roleMiddleware } from '../middlewares/auth'
 import { invoiceNumbers } from '../services/invoiceNumberService'
 import { supabaseAdmin } from '@/lib/supabase'
-import { isOrderableOnline } from '@/lib/restrictedMedicines'
-import { PUBLIC_PRICE_LIMIT } from '@/lib/publicCatalog'
+import { orderingTier } from '@/lib/orderingTiers'
 
 const orderService = new OrderService()
 
@@ -34,12 +33,12 @@ export async function createOrder(request: NextRequest) {
       return NextResponse.json({ error: 'رقم الهاتف غير صحيح' }, { status: 400 })
     }
 
-    // A prescription-only medicine is dispensed at the pharmacy and can never be
-    // ordered online, whatever the page in front of the customer allowed.
+    // Every item is sold one of three ways, and the server decides which, not the
+    // page in front of the customer.
     const productIds = items.map((item: { product_id?: string }) => String(item.product_id ?? ''))
     const { data: orderedProducts } = await supabaseAdmin
       .from('products')
-      .select('id,name,price_box')
+      .select('id,name,description,category,price_box')
       .in('id', productIds.filter(Boolean))
 
     const uniqueIds = new Set(productIds.filter(Boolean))
@@ -47,33 +46,76 @@ export async function createOrder(request: NextRequest) {
       return NextResponse.json({ error: 'منتج غير موجود في الكتالوج' }, { status: 400 })
     }
 
-    const blocked = (orderedProducts ?? []).filter((product) => !isOrderableOnline(product))
-
-    // The shop does not ship the specialty drugs it keeps off its pages, so an
-    // order that holds one is refused even when the page let it into a cart.
-    const notShipped = (orderedProducts ?? []).filter(
-      (product) => Number(product.price_box ?? 0) >= PUBLIC_PRICE_LIMIT
+    // Nothing that is dispensed at the counter can leave through an online order.
+    const inStore = (orderedProducts ?? []).filter(
+      (product) => orderingTier(product) === 'in_store'
     )
-    if (notShipped.length > 0) {
+    if (inStore.length > 0) {
       return NextResponse.json(
         {
-          error: `يُصرف من داخل الصيدلية: ${notShipped.map((p) => p.name).join('، ')}`,
-          pharmacy_only: notShipped.map((p) => p.name),
-        },
-        { status: 400 }
-      )
-    }
-    if (blocked.length > 0) {
-      return NextResponse.json(
-        {
-          error: `يُصرف بوصفة طبية من الصيدلية: ${blocked.map((p) => p.name).join('، ')}`,
-          prescription_only: blocked.map((p) => p.name),
+          error: `يُصرف من داخل الصيدلية: ${inStore.map((p) => p.name).join('، ')}`,
+          in_store_only: inStore.map((p) => p.name),
         },
         { status: 400 }
       )
     }
 
-    const newOrder = await orderService.createOrder({ ...orderData, user_id: userId }, items)
+    // The rest of the prescription medicines can be ordered, but only with a photo
+    // of the prescription that the pharmacist approves before it is delivered.
+    const withPrescription = (orderedProducts ?? []).filter(
+      (product) => orderingTier(product) === 'prescription'
+    )
+    let prescriptionRequestId: string | null = null
+
+    if (withPrescription.length > 0) {
+      const names = withPrescription.map((p) => p.name).join('، ')
+      const requested = String(body.prescription_request_id ?? '').trim()
+
+      if (!requested) {
+        return NextResponse.json(
+          {
+            error: `الطلب فيه أصناف تحتاج وصفة، ارفع صورة الوصفة مع الطلب: ${names}`,
+            prescription_required: withPrescription.map((p) => p.name),
+          },
+          { status: 400 }
+        )
+      }
+
+      const { data: prescription } = await supabaseAdmin
+        .from('prescription_requests')
+        .select('id,phone,status')
+        .eq('id', requested)
+        .maybeSingle()
+
+      if (!prescription) {
+        return NextResponse.json(
+          { error: 'صورة الوصفة غير موجودة، ارفعها مرة أخرى' },
+          { status: 400 }
+        )
+      }
+
+      if (String(prescription.status ?? '') === 'rejected') {
+        return NextResponse.json(
+          { error: 'الوصفة المرفوعة مرفوضة، ارفع صورة واضحة لوصفة سارية' },
+          { status: 400 }
+        )
+      }
+
+      const orderPhone = String(orderData.phone).replace(/\D/g, '')
+      if (String(prescription.phone ?? '').replace(/\D/g, '') !== orderPhone) {
+        return NextResponse.json(
+          { error: 'رقم الهاتف في الوصفة مختلف عن رقم الطلب، ارفع الوصفة بنفس الرقم' },
+          { status: 400 }
+        )
+      }
+
+      prescriptionRequestId = String(prescription.id)
+    }
+
+    const newOrder = await orderService.createOrder(
+      { ...orderData, user_id: userId, prescription_request_id: prescriptionRequestId },
+      items
+    )
 
     if (!newOrder) {
       console.error('[OrderController] Failed to create order')

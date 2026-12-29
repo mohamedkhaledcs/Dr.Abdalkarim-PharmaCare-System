@@ -15,6 +15,9 @@ function mapOrder(row: Row): Order {
     payment_method: (row.payment_method as Order['payment_method']) ?? undefined,
     address: row.address ? String(row.address) : undefined,
     phone: row.phone ? String(row.phone) : undefined,
+    prescription_request_id: row.prescription_request_id
+      ? String(row.prescription_request_id)
+      : null,
     created_at: String(row.created_at ?? new Date().toISOString()),
   }
 }
@@ -69,6 +72,7 @@ export class OrderRepository {
         payment_method: order.payment_method ?? null,
         phone: order.phone ?? null,
         address: order.address ?? null,
+        prescription_request_id: order.prescription_request_id ?? null,
       })
       .select()
       .single()

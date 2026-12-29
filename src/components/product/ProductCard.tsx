@@ -4,7 +4,7 @@ import Button from '@/components/ui/Button'
 import { HighlightText } from '@/components/ui/HighlightText'
 import { categoryLabel } from '@/lib/categoryLabels'
 import { formatPrice } from '@/lib/format'
-import { isOrderableOnline } from '@/lib/restrictedMedicines'
+import { orderingTier } from '@/lib/orderingTiers'
 
 interface ProductCardProps {
   product: Product
@@ -13,7 +13,8 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product, searchQuery, onAddToCart }: ProductCardProps) {
-  const orderable = isOrderableOnline(product)
+  const tier = orderingTier(product)
+  const orderable = tier !== 'in_store'
   const stockKnown = product.stock_known !== false
   const isOutOfStock = stockKnown && product.stock === 0
   const isLimited = stockKnown && product.stock > 0 && product.stock <= 10
@@ -48,6 +49,17 @@ export default function ProductCard({ product, searchQuery, onAddToCart }: Produ
             </span>
           )}
         </div>
+
+        {tier === 'prescription' && (
+          <span className="absolute top-3 right-3 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-800">
+            بوصفة طبية
+          </span>
+        )}
+        {tier === 'in_store' && (
+          <span className="absolute top-3 right-3 rounded-full border border-gray-200 bg-white/95 px-2.5 py-1 text-[10px] font-bold text-gray-700">
+            من الصيدلية فقط
+          </span>
+        )}
       </div>
 
       {/* Content Section */}
@@ -99,9 +111,15 @@ export default function ProductCard({ product, searchQuery, onAddToCart }: Produ
             )}
           </div>
 
-          {!orderable && (
+          {tier === 'in_store' && (
             <p className="w-full rounded-xl border border-gray-100 bg-gray-50 py-2.5 text-center text-[12px] font-semibold text-gray-600">
-              يُصرف بوصفة طبية من الصيدلية
+              يُصرف من الصيدلية بوصفة طبية
+            </p>
+          )}
+
+          {tier === 'prescription' && (
+            <p className="w-full rounded-xl border border-amber-100 bg-amber-50/70 py-2 text-center text-[11px] font-semibold leading-relaxed text-amber-900">
+              يحتاج وصفة · ارفع صورتها مع الطلب
             </p>
           )}
 

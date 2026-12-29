@@ -84,7 +84,19 @@ export async function GET(request: NextRequest) {
       const { data: signed } = await supabaseAdmin.storage
         .from(BUCKET)
         .createSignedUrl(String(row.image_path), 3600)
-      return { ...row, image_url: signed?.signedUrl ?? null }
+      // A prescription sent from the cart belongs to an order that is waiting on it.
+      const { data: order } = await supabaseAdmin
+        .from('orders')
+        .select('id,status,created_at')
+        .eq('prescription_request_id', row.id)
+        .maybeSingle()
+      return {
+        ...row,
+        image_url: signed?.signedUrl ?? null,
+        order_id: order?.id ?? null,
+        order_status: order?.status ?? null,
+        order_created_at: order?.created_at ?? null,
+      }
     })
   )
 

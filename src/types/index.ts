@@ -44,6 +44,10 @@ export interface Order {
   phone?: string
   created_at: string
   invoice_number?: string
+  /** the photo of the prescription the pharmacist reviews before this order ships */
+  prescription_request_id?: string | null
+  /** pending, approved or rejected, read from the prescription the order carries */
+  prescription_status?: string | null
   items?: OrderItem[]
 }
 
