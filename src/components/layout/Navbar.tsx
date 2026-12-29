@@ -47,6 +47,10 @@ export default function Navbar() {
     }
   }, [searchQuery])
 
+  useEffect(() => {
+    setShowMobileMenu(false)
+  }, [pathname])
+
   if (pathname === '/login' || pathname === '/register' || pathname === '/forgot-password') {
     return null
   }
@@ -239,6 +243,12 @@ export default function Navbar() {
                 >
                   تسجيل الدخول
                 </Link>
+                <Link
+                  href="/register"
+                  className="px-4 py-2 rounded-xl border-2 border-primary/20 text-primary text-sm font-bold hover:bg-primary/5 transition-all active:scale-95"
+                >
+                  إنشاء حساب
+                </Link>
               </div>
             )}
 
@@ -277,7 +287,68 @@ export default function Navbar() {
 
         {/* Mobile menu */}
         {showMobileMenu && (
-          <div className="lg:hidden border-t border-gray-100 pb-4 pt-2">
+          <div className="lg:hidden border-t border-gray-100 pb-4 pt-2 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain">
+            {user ? (
+              <div className="px-4 pt-4 space-y-2">
+                <div className="flex items-center justify-between gap-3 rounded-xl bg-gray-50 px-4 py-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-gray-900 leading-none mb-1 truncate">
+                      {user.name}
+                    </p>
+                    <p className="text-[11px] font-semibold text-primary bg-primary/10 inline-block px-2 py-0.5 rounded-full">
+                      {roleLabel(user.role)}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      logout()
+                      window.location.href = '/login'
+                    }}
+                    className="shrink-0 rounded-xl bg-red-50 px-3 py-2 text-sm font-bold text-red-600 hover:bg-red-100 transition-colors"
+                  >
+                    تسجيل الخروج
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {isStaff(user.role) && (
+                    <Link
+                      href="/dashboard"
+                      className="rounded-xl bg-primary/5 px-4 py-3 text-center text-sm font-bold text-primary hover:bg-primary/10"
+                    >
+                      لوحة الإدارة
+                    </Link>
+                  )}
+                  <Link
+                    href="/profile"
+                    className="rounded-xl bg-gray-50 px-4 py-3 text-center text-sm font-bold text-gray-700 hover:bg-gray-100"
+                  >
+                    حسابي
+                  </Link>
+                  <Link
+                    href="/prescription"
+                    className="rounded-xl bg-gray-50 px-4 py-3 text-center text-sm font-bold text-gray-700 hover:bg-gray-100"
+                  >
+                    أرسل وصفتك
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2 px-4 pt-4">
+                <Link
+                  href="/login"
+                  className="rounded-xl bg-primary px-4 py-3 text-center text-sm font-bold text-white shadow-sm hover:bg-primary/90 transition-colors active:scale-95"
+                >
+                  تسجيل الدخول
+                </Link>
+                <Link
+                  href="/register"
+                  className="rounded-xl border-2 border-primary/20 px-4 py-3 text-center text-sm font-bold text-primary hover:bg-primary/5 transition-colors active:scale-95"
+                >
+                  إنشاء حساب
+                </Link>
+              </div>
+            )}
+
             <form onSubmit={handleSearch} className="p-4">
               <div className="relative">
                 <input
@@ -332,49 +403,6 @@ export default function Navbar() {
                   </Link>
                 ))}
               </div>
-
-              <div className="h-px bg-gray-100 my-2 mx-4"></div>
-
-              {user ? (
-                <>
-                  {isStaff(user.role) && (
-                    <Link
-                      href="/dashboard"
-                      className="flex items-center px-4 py-3 rounded-xl text-primary font-bold hover:bg-primary/5"
-                    >
-                      لوحة الإدارة
-                    </Link>
-                  )}
-                  <Link
-                    href="/prescription"
-                    className="flex items-center px-4 py-3 rounded-xl text-gray-700 font-bold hover:bg-gray-50"
-                  >
-                    أرسل وصفتك
-                  </Link>
-                  <Link
-                    href="/profile"
-                    className="flex items-center px-4 py-3 rounded-xl text-gray-700 font-bold hover:bg-gray-50"
-                  >
-                    حسابي
-                  </Link>
-                  <button
-                    onClick={() => {
-                      logout()
-                      window.location.href = '/login'
-                    }}
-                    className="w-full text-start flex items-center px-4 py-3 rounded-xl text-red-600 font-bold hover:bg-red-50"
-                  >
-                    تسجيل الخروج
-                  </button>
-                </>
-              ) : (
-                <Link
-                  href="/login"
-                  className="flex items-center px-4 py-3 rounded-xl text-primary font-bold hover:bg-primary/5"
-                >
-                  تسجيل الدخول
-                </Link>
-              )}
             </div>
           </div>
         )}
