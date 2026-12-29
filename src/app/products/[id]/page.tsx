@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { categoryLabel } from '@/lib/categoryLabels'
 import { formatPrice } from '@/lib/format'
 import { isPublicProduct } from '@/lib/publicCatalog'
-import { isOrderableOnline } from '@/lib/otcAllowlist'
+import { isOrderableOnline } from '@/lib/restrictedMedicines'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { Product } from '@/types'
@@ -92,8 +92,9 @@ export default function ProductPage({ params }: ProductPageProps) {
   const price = product.price_box || 0
   // Hospital-only drugs stay in the catalog but are not sold through the shop.
   const counterOnly = !isPublicProduct(product)
-  // Anything not on the Egyptian OTC list needs a prescription and is dispensed
-  // at the pharmacy, so it cannot be ordered online.
+  // The controlled medicines (narcotics, sedatives, stimulants, general
+  // anesthetics and pregabalin) need a prescription and are dispensed at the
+  // pharmacy, so they cannot be ordered online.
   const needsPrescription = !isOrderableOnline(product)
   const canOrder = !counterOnly && !needsPrescription
   const stockKnown = product.stock_known !== false

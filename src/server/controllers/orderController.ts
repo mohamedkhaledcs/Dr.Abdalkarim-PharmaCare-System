@@ -3,7 +3,7 @@ import { OrderService } from '../services/orderService'
 import { authMiddleware, roleMiddleware } from '../middlewares/auth'
 import { invoiceNumbers } from '../services/invoiceNumberService'
 import { supabaseAdmin } from '@/lib/supabase'
-import { isOrderableOnline } from '@/lib/otcAllowlist'
+import { isOrderableOnline } from '@/lib/restrictedMedicines'
 import { PUBLIC_PRICE_LIMIT } from '@/lib/publicCatalog'
 
 const orderService = new OrderService()

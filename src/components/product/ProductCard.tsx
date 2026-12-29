@@ -4,7 +4,7 @@ import Button from '@/components/ui/Button'
 import { HighlightText } from '@/components/ui/HighlightText'
 import { categoryLabel } from '@/lib/categoryLabels'
 import { formatPrice } from '@/lib/format'
-import { isOrderableOnline } from '@/lib/otcAllowlist'
+import { isOrderableOnline } from '@/lib/restrictedMedicines'
 
 interface ProductCardProps {
   product: Product
