@@ -25,6 +25,15 @@ CREATE TABLE products (
   price_strip DECIMAL(10,2) NOT NULL,
   strips_per_box INTEGER NOT NULL,
   stock INTEGER DEFAULT 0,
+  -- How the pharmacy dispenses it. NULL means the shop works it out from the
+  -- category and the active ingredient; the dashboard can say it per product.
+  --   normal        ordered and delivered like anything else
+  --   prescription  ordered online with a photo of the prescription
+  --   schedule      dispensed at the counter only (the narcotics and psychotropics)
+  sale_mode TEXT CHECK (sale_mode IN ('normal', 'prescription', 'schedule')),
+  -- False when the pharmacy does not have the item at all: it leaves the shop and
+  -- cannot be ordered, and stays visible in the back office and at the till.
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
   image TEXT,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );

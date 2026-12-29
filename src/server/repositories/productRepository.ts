@@ -1,6 +1,6 @@
 import { supabaseAdmin } from '@/lib/supabase'
 import { PUBLIC_PRICE_LIMIT } from '@/lib/publicCatalog'
-import { Product } from '@/types'
+import { Product, SaleMode } from '@/types'
 
 const TABLE = 'products'
 
@@ -29,6 +29,8 @@ function mapRow(row: ProductRow): Product {
     cost_box: row.cost_box === null || row.cost_box === undefined ? null : Number(row.cost_box),
     image: String(row.image ?? ''),
     barcode: row.barcode ? String(row.barcode) : undefined,
+    sale_mode: (row.sale_mode as SaleMode | null) ?? null,
+    is_active: row.is_active !== false,
     created_at: String(row.created_at ?? new Date().toISOString()),
   }
 }
@@ -45,7 +47,9 @@ export class ProductRepository {
         .select('*')
         .order('created_at', { ascending: false })
         .order('id', { ascending: true })
-      if (!includeHidden) query = query.lt('price_box', PUBLIC_PRICE_LIMIT)
+      if (!includeHidden) {
+        query = query.lt('price_box', PUBLIC_PRICE_LIMIT).eq('is_active', true)
+      }
       const { data, error } = await query.range(from, from + pageSize - 1)
 
       if (error) {
@@ -92,6 +96,7 @@ export class ProductRepository {
       .select('*', { count: 'exact' })
       .ilike('category', category)
       .lt('price_box', PUBLIC_PRICE_LIMIT)
+      .eq('is_active', true)
     const pattern = ProductRepository.ARABIC_NAME
     return arabic ? base.filter('name', 'imatch', pattern) : base.not('name', 'imatch', pattern)
   }
@@ -163,6 +168,8 @@ export class ProductRepository {
         min_stock: product.min_stock ?? 5,
         cost_box: product.cost_box ?? null,
         stock_tracked: product.stock_tracked ?? false,
+        sale_mode: product.sale_mode || null,
+        is_active: product.is_active ?? true,
         image: product.image ?? '',
       })
       .select()
@@ -191,11 +198,16 @@ export class ProductRepository {
       'stock',
       'min_stock',
       'cost_box',
+      'sale_mode',
+      'is_active',
       'image',
     ]
     for (const field of fields) {
       if (updates[field] !== undefined) payload[field] = updates[field]
     }
+    // An empty choice means "let the shop work it out", which is stored as null.
+    if (payload.sale_mode === '') payload.sale_mode = null
+
     // Typing a quantity in the dashboard is the act of counting the product.
     if (updates.stock !== undefined) payload.stock_tracked = true
     if (updates.stock_tracked !== undefined) payload.stock_tracked = updates.stock_tracked
@@ -282,7 +294,9 @@ export class ProductRepository {
       .or(
         `name.ilike.%${term}%,description.ilike.%${term}%,category.ilike.%${term}%,barcode.eq.${term}`
       )
-    if (!includeHidden) request = request.lt('price_box', PUBLIC_PRICE_LIMIT)
+    if (!includeHidden) {
+      request = request.lt('price_box', PUBLIC_PRICE_LIMIT).eq('is_active', true)
+    }
     const { data, error } = await request.limit(500)
 
     if (error) {

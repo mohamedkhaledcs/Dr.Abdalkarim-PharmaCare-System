@@ -38,12 +38,25 @@ export async function createOrder(request: NextRequest) {
     const productIds = items.map((item: { product_id?: string }) => String(item.product_id ?? ''))
     const { data: orderedProducts } = await supabaseAdmin
       .from('products')
-      .select('id,name,description,category,price_box')
+      .select('id,name,description,category,price_box,sale_mode,is_active')
       .in('id', productIds.filter(Boolean))
 
     const uniqueIds = new Set(productIds.filter(Boolean))
     if ((orderedProducts ?? []).length !== uniqueIds.size) {
       return NextResponse.json({ error: 'منتج غير موجود في الكتالوج' }, { status: 400 })
+    }
+
+    // An item the pharmacy has taken off its shelves cannot be ordered, whatever
+    // the page in front of the customer still shows.
+    const unavailable = (orderedProducts ?? []).filter((product) => product.is_active === false)
+    if (unavailable.length > 0) {
+      return NextResponse.json(
+        {
+          error: `غير متوفر حالياً: ${unavailable.map((p) => p.name).join('، ')}`,
+          unavailable: unavailable.map((p) => p.name),
+        },
+        { status: 400 }
+      )
     }
 
     // Nothing that is dispensed at the counter can leave through an online order.

@@ -139,10 +139,14 @@ export default function ProductPage({ params }: ProductPageProps) {
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 mb-8">
             <div className="flex items-end justify-between mb-4 pb-4 border-b border-gray-100">
               <span className="text-sm text-gray-500 font-medium">سعر العلبة</span>
-              <span className="text-3xl font-extrabold text-gray-900">{formatPrice(price)}</span>
+              {counterOnly ? (
+                <span className="text-lg font-bold text-gray-600">داخل الصيدلية</span>
+              ) : (
+                <span className="text-3xl font-extrabold text-gray-900">{formatPrice(price)}</span>
+              )}
             </div>
 
-            {product.strips_per_box > 1 && (
+            {!counterOnly && product.strips_per_box > 1 && (
               <div className="flex items-center justify-between mb-6 pb-6 border-b border-gray-100">
                 <span className="text-sm text-gray-500 font-medium">سعر الشريط</span>
                 <span className="text-lg font-bold text-gray-800">
@@ -167,7 +171,7 @@ export default function ProductPage({ params }: ProductPageProps) {
 
             {counterOnly && (
               <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-                <p className="text-sm font-bold text-gray-900 mb-1">يُصرف من داخل الصيدلية فقط</p>
+                <p className="text-sm font-bold text-gray-900 mb-1">بوصفة طبية · يُصرف من داخل الصيدلية فقط</p>
                 <p className="text-xs text-gray-600 leading-relaxed">
                   هذا الصنف بيتصرف من داخل الصيدلية بالوصفة، ومش متاح للطلب أونلاين. تعال
                   بالوصفة أو كلمنا عليه.

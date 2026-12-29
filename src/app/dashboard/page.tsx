@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation'
 import { isFullAccess, isStaff, roleLabels } from '@/lib/roles'
 import { useUserReady } from '@/lib/useUserReady'
 import { categoryLabel } from '@/lib/categoryLabels'
-import { Product, User, Order } from '@/types'
+import { Product, User, Order, SaleMode } from '@/types'
+import { orderingTier, TIER_LABEL, SALE_MODE_OPTIONS } from '@/lib/orderingTiers'
 import api from '@/services/api'
 import { useUserStore } from '@/store/userStore'
 import Button from '@/components/ui/Button'
@@ -27,6 +28,10 @@ interface FormData {
   stock: number
   min_stock: number
   cost_box: number
+  /** how the pharmacy dispenses it; empty means the shop works it out itself */
+  sale_mode: SaleMode | ''
+  /** false when the pharmacy does not have the item at all */
+  is_active: boolean
   image: string
 }
 
@@ -102,6 +107,8 @@ export default function DashboardPage() {
     stock: 0,
     min_stock: 5,
     cost_box: 0,
+    sale_mode: '',
+    is_active: true,
     image: '',
   })
   const [userFormData, setUserFormData] = useState<UserFormData>({
@@ -216,6 +223,8 @@ export default function DashboardPage() {
         stock: 0,
         min_stock: 5,
         cost_box: 0,
+        sale_mode: '',
+        is_active: true,
         image: '',
       })
       const updated = await api.get('/products?limit=200')
@@ -276,6 +285,8 @@ export default function DashboardPage() {
       stock: product.stock,
       min_stock: product.min_stock ?? 5,
       cost_box: product.cost_box ?? 0,
+      sale_mode: product.sale_mode ?? '',
+      is_active: product.is_active !== false,
       image: product.image || '',
     })
     setEditingId(product.id)
@@ -523,6 +534,8 @@ export default function DashboardPage() {
                   stock: 0,
                   min_stock: 5,
                   cost_box: 0,
+                  sale_mode: '',
+                  is_active: true,
                   image: '',
                 })
               }}
@@ -582,6 +595,18 @@ export default function DashboardPage() {
                                 <p className="text-xs text-gray-400 mt-0.5 max-w-[200px] truncate">
                                   {product.usage || 'بدون وصف'}
                                 </p>
+                                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                                  {orderingTier(product) !== 'normal' && (
+                                    <span className="inline-flex items-center rounded-full border border-amber-100 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                                      {TIER_LABEL[orderingTier(product)]}
+                                    </span>
+                                  )}
+                                  {product.is_active === false && (
+                                    <span className="inline-flex items-center rounded-full border border-gray-200 bg-gray-100 px-2 py-0.5 text-[10px] font-bold text-gray-500">
+                                      موقوف
+                                    </span>
+                                  )}
+                                </div>
                               </div>
                             </div>
                           </td>
@@ -734,6 +759,59 @@ export default function DashboardPage() {
                   onChange={(e) => setFormData({ ...formData, stock: Number(e.target.value) })}
                   required
                 />
+                <div className="md:col-span-2 rounded-2xl border border-gray-100 bg-gray-50/60 p-4">
+                  <h3 className="text-sm font-bold text-gray-900 mb-3">طريقة الصرف والتوفر</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                        نوع الصرف
+                      </label>
+                      <select
+                        value={formData.sale_mode}
+                        onChange={(e) =>
+                          setFormData({ ...formData, sale_mode: e.target.value as SaleMode | '' })
+                        }
+                        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-primary focus:outline-none"
+                      >
+                        {SALE_MODE_OPTIONS.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="mt-1.5 text-[11px] leading-relaxed text-gray-500">
+                        {SALE_MODE_OPTIONS.find((option) => option.value === formData.sale_mode)?.note}
+                      </p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                        موجود في الصيدلية؟
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setFormData({ ...formData, is_active: !formData.is_active })}
+                        className={`w-full rounded-xl border px-3 py-2.5 text-sm font-bold transition-colors ${
+                          formData.is_active
+                            ? 'border-green-200 bg-green-50 text-green-700'
+                            : 'border-gray-200 bg-white text-gray-500'
+                        }`}
+                      >
+                        {formData.is_active ? 'موجود · بيظهر في الموقع' : 'غير موجود · مخفي من الموقع'}
+                      </button>
+                      <p className="mt-1.5 text-[11px] leading-relaxed text-gray-500">
+                        لو وقفته، الصنف يختفي من المتجر والبحث ومش يتقبل عليه طلب، ويفضل ظاهر في لوحة
+                        التحكم وفي الكاشير.
+                      </p>
+                    </div>
+                  </div>
+                  {formData.sale_mode === 'schedule' && (
+                    <p className="mt-3 rounded-xl border border-gray-100 bg-white px-3 py-2 text-[11px] font-semibold leading-relaxed text-gray-600">
+                      الجدول بيتعرض في الموقع للتعريف بس: من غير سعر ومن غير سلة، ويتصرف من داخل
+                      الصيدلية بوصفة. الأدوية المسجلة في جداول قانون المخدرات تفضل جدول حتى لو
+                      اخترت غير كده.
+                    </p>
+                  )}
+                </div>
                 <Input
                   label="الحد الأدنى قبل التنبيه"
                   type="number"

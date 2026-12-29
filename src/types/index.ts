@@ -8,6 +8,8 @@ export interface User {
   created_at: string
 }
 
+export type SaleMode = 'normal' | 'prescription' | 'schedule'
+
 export interface Product {
   id: string
   name: string
@@ -31,6 +33,14 @@ export interface Product {
   cost_box?: number | null
   image?: string
   barcode?: string
+  /**
+   * How the pharmacy dispenses this item. Null means the shop works it out from
+   * the category and the active ingredient, which is how the whole catalog was
+   * classified before the dashboard could say it per product.
+   */
+  sale_mode?: SaleMode | null
+  /** false when the pharmacy does not have the item at all: it leaves the shop */
+  is_active?: boolean
   created_at: string
 }
 

@@ -26,6 +26,7 @@
  * filed under a prescription category is still an ordinary item, and the shop
  * should not ask for a prescription to sell it.
  */
+import type { SaleMode } from '@/types'
 import { PUBLIC_PRICE_LIMIT } from './publicCatalog'
 import { buildPattern, fold, restrictedFamily } from './restrictedMedicines'
 
@@ -36,6 +37,8 @@ type ProductLike = {
   description?: string | null
   category?: string | null
   price_box?: number | string | null
+  sale_mode?: SaleMode | null
+  is_active?: boolean
 }
 
 /**
@@ -689,8 +692,15 @@ export function orderingTier(product: ProductLike | null | undefined): OrderingT
   // The hospital-priced lines are not shipped, whatever they contain.
   if (Number(product.price_box ?? 0) >= PUBLIC_PRICE_LIMIT) return 'in_store'
 
-  // The controlled medicines keep the rule they already had.
+  // The controlled medicines keep the rule they already had. This one is not
+  // overridable: a narcotic or a psychotropic is dispensed at the counter by law,
+  // so a setting in the dashboard can never make one orderable online.
   if (restrictedFamily(product) !== null) return 'in_store'
+
+  // Otherwise the pharmacy's own word decides, wherever it has set one.
+  if (product.sale_mode === 'normal') return 'normal'
+  if (product.sale_mode === 'prescription') return 'prescription'
+  if (product.sale_mode === 'schedule') return 'in_store'
 
   if (prescriptionFamily(product) !== null) return 'prescription'
 
@@ -710,7 +720,32 @@ export function tierReason(product: ProductLike | null | undefined): string | nu
 export const TIER_LABEL: Record<OrderingTier, string> = {
   normal: '',
   prescription: 'بوصفة طبية',
-  in_store: 'من الصيدلية فقط',
+  in_store: 'بوصفة طبية · من الصيدلية',
+}
+
+/** What the dashboard calls each way of dispensing, in the pharmacist's words. */
+export const SALE_MODE_OPTIONS: { value: SaleMode | ''; label: string; note: string }[] = [
+  {
+    value: '',
+    label: 'تلقائي (حسب التصنيف والمادة الفعالة)',
+    note: 'الصيدلية مش محددة حاجة، والنظام بيحدد النوع من التصنيف.',
+  },
+  { value: 'normal', label: 'طلب عادي', note: 'يتطلب أونلاين ويتوصل زي أي حاجة.' },
+  {
+    value: 'prescription',
+    label: 'روشتة',
+    note: 'يتطلب أونلاين بصورة الروشتة، والصيدلي يراجعها قبل التوصيل.',
+  },
+  {
+    value: 'schedule',
+    label: 'جدول (من الصيدلية بوصفة)',
+    note: 'بيتعرض في الموقع للتعريف بس، ومش بيتطلب أونلاين: يتصرف من داخل الصيدلية بوصفة.',
+  },
+]
+
+/** True unless the pharmacy has taken the item off its shelves. */
+export function isAvailable(product: ProductLike | null | undefined): boolean {
+  return product?.is_active !== false
 }
 
 export const TIER_NOTE: Record<OrderingTier, string> = {

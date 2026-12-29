@@ -15,6 +15,10 @@ interface ProductCardProps {
 export default function ProductCard({ product, searchQuery, onAddToCart }: ProductCardProps) {
   const tier = orderingTier(product)
   const orderable = tier !== 'in_store'
+  // A schedule item is shown so the customer knows the pharmacy has it, but it
+  // is not an offer: no price, no cart, and the prescription is checked at the counter.
+  const counterOnly = tier === 'in_store'
+  const available = product.is_active !== false
   const stockKnown = product.stock_known !== false
   const isOutOfStock = stockKnown && product.stock === 0
   const isLimited = stockKnown && product.stock > 0 && product.stock <= 10
@@ -57,7 +61,12 @@ export default function ProductCard({ product, searchQuery, onAddToCart }: Produ
         )}
         {tier === 'in_store' && (
           <span className="absolute top-3 right-3 rounded-full border border-gray-200 bg-white/95 px-2.5 py-1 text-[10px] font-bold text-gray-700">
-            من الصيدلية فقط
+            بوصفة طبية · من الصيدلية
+          </span>
+        )}
+        {!available && tier !== 'in_store' && (
+          <span className="absolute top-3 right-3 rounded-full border border-gray-200 bg-white/95 px-2.5 py-1 text-[10px] font-bold text-gray-500">
+            غير متاح
           </span>
         )}
       </div>
@@ -82,12 +91,18 @@ export default function ProductCard({ product, searchQuery, onAddToCart }: Produ
         <div className="mt-auto space-y-4 pt-4 border-t border-gray-50">
           <div className="flex flex-col gap-1">
             <div className="flex items-end justify-between">
-              <p className="text-xl font-bold tracking-tight text-gray-900 leading-none">
-                {formatPrice(product.price_box || 0)}
-              </p>
+              {counterOnly ? (
+                <p className="text-[13px] font-bold text-gray-600 leading-tight">
+                  السعر داخل الصيدلية
+                </p>
+              ) : (
+                <p className="text-xl font-bold tracking-tight text-gray-900 leading-none">
+                  {formatPrice(product.price_box || 0)}
+                </p>
+              )}
             </div>
 
-            {product.strips_per_box > 1 && (
+            {!counterOnly && product.strips_per_box > 1 && (
               <p className="text-[11px] text-gray-500 mt-1">
                 سعر الشريط:{' '}
                 <span className="font-medium text-gray-800">
@@ -116,7 +131,6 @@ export default function ProductCard({ product, searchQuery, onAddToCart }: Produ
               يُصرف من الصيدلية بوصفة طبية
             </p>
           )}
-
           {tier === 'prescription' && (
             <p className="w-full rounded-xl border border-amber-100 bg-amber-50/70 py-2 text-center text-[11px] font-semibold leading-relaxed text-amber-900">
               يحتاج وصفة · ارفع صورتها مع الطلب
