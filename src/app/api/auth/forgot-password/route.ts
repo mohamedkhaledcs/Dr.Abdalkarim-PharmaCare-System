@@ -69,9 +69,10 @@ export async function POST(request: Request) {
 
     // Drop anything that has already expired while we are here.
     const now = Date.now()
-    for (const [key, value] of Object.entries(tokens)) {
+    Object.keys(tokens).forEach((key) => {
+      const value = tokens[key]
       if (!value || value.expires < now) delete tokens[key]
-    }
+    })
 
     await fs.mkdir(path.dirname(tokensFilePath), { recursive: true })
     await fs.writeFile(tokensFilePath, JSON.stringify(tokens, null, 2))

@@ -12,9 +12,11 @@ const buckets = new Map<string, Bucket>()
 
 function sweep(now: number) {
   if (buckets.size < 5000) return
-  for (const [key, bucket] of buckets) {
+  // forEach rather than for...of: the project compiles with target es5, where
+  // iterating a Map directly needs --downlevelIteration.
+  buckets.forEach((bucket, key) => {
     if (bucket.resetAt <= now) buckets.delete(key)
-  }
+  })
 }
 
 export function clientKey(request: Request, scope: string, extra?: string): string {

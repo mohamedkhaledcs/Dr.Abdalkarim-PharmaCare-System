@@ -39,8 +39,8 @@ export async function createOrder(request: NextRequest) {
     type PaymentMethod = (typeof PAYMENT_METHODS)[number]
     const MAX_PER_LINE = 99
 
-    const paymentMethod: PaymentMethod = PAYMENT_METHODS.includes(
-      orderData.payment_method as PaymentMethod
+    const paymentMethod: PaymentMethod = PAYMENT_METHODS.some(
+      (method) => method === orderData.payment_method
     )
       ? (orderData.payment_method as PaymentMethod)
       : 'cod'
@@ -250,7 +250,7 @@ export async function updateOrderStatus(
     const { status } = await request.json()
 
     // The dashboard offers three states; anything else is a typo or a probe.
-    if (!['pending', 'confirmed', 'delivered'].includes(String(status))) {
+    if (['pending', 'confirmed', 'delivered'].indexOf(String(status)) === -1) {
       return NextResponse.json({ error: 'حالة الطلب غير معروفة' }, { status: 400 })
     }
 

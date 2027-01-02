@@ -26,7 +26,7 @@ function sniffImage(bytes: Buffer): 'jpg' | 'png' | 'webp' | 'heic' | null {
   if (
     bytes.length > 12 &&
     bytes.subarray(4, 8).toString('latin1') === 'ftyp' &&
-    ['heic', 'heix', 'hevc', 'heim', 'mif1', 'msf1', 'avif'].includes(brand)
+    ['heic', 'heix', 'hevc', 'heim', 'mif1', 'msf1', 'avif'].indexOf(brand) !== -1
   ) {
     return 'heic'
   }
