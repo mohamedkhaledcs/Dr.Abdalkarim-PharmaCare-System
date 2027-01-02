@@ -4,7 +4,26 @@ import { UserRepository } from '../repositories/userRepository'
 import { User } from '@/types'
 
 const userRepository = new UserRepository()
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-this'
+// The signing key must be a real secret in production. A fallback string in the
+// source is public, so anyone who reads the repository could sign their own
+// token and claim any role. In development an unset key falls back to a local
+// value so `npm run dev` keeps working; a production build refuses to start.
+const DEV_FALLBACK_SECRET = 'dev-only-secret-not-for-deployment-change-me'
+
+function jwtSecret(): string {
+  const configured = process.env.JWT_SECRET ?? ''
+  if (process.env.NODE_ENV === 'production') {
+    if (configured.length < 32) {
+      throw new Error(
+        'JWT_SECRET must be set to at least 32 random characters before running in production'
+      )
+    }
+    return configured
+  }
+  return configured || DEV_FALLBACK_SECRET
+}
+
+const JWT_ALGORITHM = 'HS256' as const
 
 export class AuthService {
   async register(userData: {
@@ -36,8 +55,9 @@ export class AuthService {
         return null
       }
 
-      const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, {
+      const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, jwtSecret(), {
         expiresIn: '7d',
+        algorithm: JWT_ALGORITHM,
       })
 
       console.log(`[AuthService] User registered successfully: ${user.email}`)
@@ -77,8 +97,9 @@ export class AuthService {
         return null
       }
 
-      const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, {
+      const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, jwtSecret(), {
         expiresIn: '7d',
+        algorithm: JWT_ALGORITHM,
       })
 
       console.log(`[AuthService] Login successful: ${email}`)
@@ -101,7 +122,9 @@ export class AuthService {
 
   async verifyToken(token: string): Promise<any | null> {
     try {
-      return jwt.verify(token, JWT_SECRET)
+      // Pinning the algorithm stops a token that asks to be verified with a
+      // weaker or unkeyed algorithm from being accepted.
+      return jwt.verify(token, jwtSecret(), { algorithms: [JWT_ALGORITHM] })
     } catch (error) {
       console.error('[AuthService] Invalid token:', error)
       return null

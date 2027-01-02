@@ -2,18 +2,30 @@ import { NextRequest, NextResponse } from 'next/server'
 import { OrderService } from '@/server/services/orderService'
 import { findOrderIdByInvoiceNumber, invoiceNumber } from '@/server/services/invoiceNumberService'
 import { supabaseAdmin } from '@/lib/supabase'
+import { staffMiddleware } from '@/server/middlewares/auth'
 
 const orderService = new OrderService()
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 // Public by design: the order id is an unguessable uuid, and the printed slip
-// carries a QR that reopens this order for the customer without a login. The
-// number printed on the slip opens the same page, for when it is read out loud.
-export async function GET(_request: NextRequest, { params }: { params: { id: string } }) {
+// carries a QR that reopens this order for the customer without a login.
+//
+// The invoice number is different: it is a date and a daily counter, so anyone
+// could walk 0001, 0002, 0003 and read strangers' phones and addresses. A slip
+// looked up by its number is for the pharmacy counter, so that path needs a
+// staff login; the uuid path stays open for the customer's QR.
+export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {
     const key = decodeURIComponent(params.id)
-    const orderId = UUID.test(key) ? key : await findOrderIdByInvoiceNumber(key)
+    const byUuid = UUID.test(key)
+
+    if (!byUuid) {
+      const auth = await staffMiddleware(request)
+      if (auth instanceof NextResponse) return auth
+    }
+
+    const orderId = byUuid ? key : await findOrderIdByInvoiceNumber(key)
     const order = orderId ? await orderService.getOrderById(orderId) : null
     if (!order) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 })

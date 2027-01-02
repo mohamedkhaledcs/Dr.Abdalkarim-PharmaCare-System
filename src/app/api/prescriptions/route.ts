@@ -1,14 +1,46 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { authMiddleware, staffMiddleware } from '@/server/middlewares/auth'
+import { clientKey, rateLimit, tooMany } from '@/server/lib/rateLimit'
 
 export const dynamic = 'force-dynamic'
 
 const BUCKET = 'prescriptions'
 
+// What a file claims to be is a label the browser wrote. These are the first
+// bytes of a real image, so a renamed .html or .exe cannot be stored as a
+// prescription and served back later.
+function sniffImage(bytes: Buffer): 'jpg' | 'png' | 'webp' | 'heic' | null {
+  if (bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'jpg'
+  if (bytes.length > 8 && bytes[0] === 0x89 && bytes.subarray(1, 4).toString('latin1') === 'PNG') {
+    return 'png'
+  }
+  if (
+    bytes.length > 12 &&
+    bytes.subarray(0, 4).toString('latin1') === 'RIFF' &&
+    bytes.subarray(8, 12).toString('latin1') === 'WEBP'
+  ) {
+    return 'webp'
+  }
+  const brand = bytes.length > 12 ? bytes.subarray(8, 12).toString('latin1') : ''
+  if (
+    bytes.length > 12 &&
+    bytes.subarray(4, 8).toString('latin1') === 'ftyp' &&
+    ['heic', 'heix', 'hevc', 'heim', 'mif1', 'msf1', 'avif'].includes(brand)
+  ) {
+    return 'heic'
+  }
+  return null
+}
+
 // A customer sends a photo of their prescription. The pharmacy sees it in the
 // dashboard and prepares the order; nothing here is ordered automatically.
 export async function POST(request: NextRequest) {
+  // Ten photos an hour from one client is generous for a customer and useless
+  // for a script filling the bucket.
+  const perClient = rateLimit(clientKey(request, 'prescription-upload'), 10, 60 * 60 * 1000)
+  if (!perClient.ok) return tooMany(perClient.retryAfter)
+
   const auth = await authMiddleware(request)
   const userId = auth instanceof NextResponse ? null : auth.id
 
@@ -33,12 +65,19 @@ export async function POST(request: NextRequest) {
     }
 
     const bytes = Buffer.from(await file.arrayBuffer())
-    const ext = (file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')
-    const path = `${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${ext}`
+
+    // The declared type says image/*; the bytes have to say the same thing.
+    const kind = sniffImage(bytes)
+    if (!kind) {
+      return NextResponse.json({ error: 'الملف ده مش صورة، ارفع صورة الوصفة' }, { status: 400 })
+    }
+
+    const contentType = kind === 'jpg' ? 'image/jpeg' : `image/${kind}`
+    const path = `${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${kind}`
 
     const { error: uploadError } = await supabaseAdmin.storage
       .from(BUCKET)
-      .upload(path, bytes, { contentType: file.type, upsert: false })
+      .upload(path, bytes, { contentType, upsert: false })
 
     if (uploadError) {
       console.error('[Prescriptions] upload failed:', uploadError.message)

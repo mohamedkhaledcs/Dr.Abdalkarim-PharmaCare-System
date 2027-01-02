@@ -29,13 +29,56 @@ export async function createOrder(request: NextRequest) {
     if (items.length === 0) {
       return NextResponse.json({ error: 'الطلب فارغ' }, { status: 400 })
     }
+
+    // The page in front of the customer is not trusted with the order itself.
+    // Each line has to be a real product, in whole units, at a count a pharmacy
+    // could actually hand over, and two lines for the same product are added
+    // together instead of stacked. A negative or fractional quantity here would
+    // otherwise reach the order, the printed slip and the takings.
+    const PAYMENT_METHODS = ['cod', 'instapay', 'card'] as const
+    type PaymentMethod = (typeof PAYMENT_METHODS)[number]
+    const MAX_PER_LINE = 99
+
+    const paymentMethod: PaymentMethod = PAYMENT_METHODS.includes(
+      orderData.payment_method as PaymentMethod
+    )
+      ? (orderData.payment_method as PaymentMethod)
+      : 'cod'
+
+    const merged = new Map<
+      string,
+      { product_id: string; quantity: number; type: 'box' | 'strip' }
+    >()
+
+    for (const raw of items as Record<string, unknown>[]) {
+      const productId = String(raw?.product_id ?? '').trim()
+      const quantity = Number(raw?.quantity)
+      const type = raw?.type === 'strip' ? 'strip' : 'box'
+
+      if (!productId) {
+        return NextResponse.json({ error: 'منتج غير معروف في الطلب' }, { status: 400 })
+      }
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_PER_LINE) {
+        return NextResponse.json(
+          { error: `الكمية لازم تكون رقم صحيح من 1 لـ ${MAX_PER_LINE}` },
+          { status: 400 }
+        )
+      }
+
+      const key = `${productId}|${type}`
+      const line = merged.get(key)
+      if (line) line.quantity = Math.min(MAX_PER_LINE, line.quantity + quantity)
+      else merged.set(key, { product_id: productId, quantity, type })
+    }
+
+    const cleanedItems = Array.from(merged.values())
     if (!orderData.phone || String(orderData.phone).replace(/\D/g, '').length !== 11) {
       return NextResponse.json({ error: 'رقم الهاتف غير صحيح' }, { status: 400 })
     }
 
     // Every item is sold one of three ways, and the server decides which, not the
     // page in front of the customer.
-    const productIds = items.map((item: { product_id?: string }) => String(item.product_id ?? ''))
+    const productIds = cleanedItems.map((item) => item.product_id)
     const { data: orderedProducts } = await supabaseAdmin
       .from('products')
       .select('id,name,description,category,price_box,sale_mode,is_active')
@@ -126,8 +169,13 @@ export async function createOrder(request: NextRequest) {
     }
 
     const newOrder = await orderService.createOrder(
-      { ...orderData, user_id: userId, prescription_request_id: prescriptionRequestId },
-      items
+      {
+        ...orderData,
+        payment_method: paymentMethod,
+        user_id: userId,
+        prescription_request_id: prescriptionRequestId,
+      },
+      cleanedItems
     )
 
     if (!newOrder) {
@@ -200,6 +248,11 @@ export async function updateOrderStatus(
   try {
     console.log('[OrderController] PUT /api/orders/:id - Updating order status:', params.id)
     const { status } = await request.json()
+
+    // The dashboard offers three states; anything else is a typo or a probe.
+    if (!['pending', 'confirmed', 'delivered'].includes(String(status))) {
+      return NextResponse.json({ error: 'حالة الطلب غير معروفة' }, { status: 400 })
+    }
 
     const order = await orderService.updateOrderStatus(params.id, status)
     if (!order) {
