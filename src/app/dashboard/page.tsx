@@ -411,82 +411,84 @@ export default function DashboardPage() {
       )}
 
       {/* Main Tabs */}
-      <div className="flex space-x-1 mb-6 border-b">
-        <button
-          onClick={() => setActiveTab('products')}
-          className={`px-4 py-2 border-b-2 font-medium text-sm ${
-            activeTab === 'products'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          المنتجات
-        </button>
-        <button
-          onClick={() => setActiveTab('users')}
-          className={`px-4 py-2 border-b-2 font-medium text-sm ${
-            activeTab === 'users'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          المستخدمون
-        </button>
-        <button
-          onClick={() => setActiveTab('orders')}
-          className={`px-4 py-2 border-b-2 font-medium text-sm ${
-            activeTab === 'orders'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          الطلبات
-          {pendingOrders > 0 && (
-            <span className="mr-2 inline-flex items-center justify-center rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white">
-              {pendingOrders}
-            </span>
-          )}
-        </button>
-        <button
-          onClick={() => setActiveTab('sales')}
-          className={`px-4 py-2 border-b-2 font-medium text-sm ${
-            activeTab === 'sales'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          المبيعات والمرتجعات
-        </button>
-        <button
-          onClick={() => setActiveTab('prescriptions')}
-          className={`px-4 py-2 border-b-2 font-medium text-sm ${
-            activeTab === 'prescriptions'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          الوصفات
-        </button>
-        <button
-          onClick={() => setActiveTab('stock')}
-          className={`px-4 py-2 border-b-2 font-medium text-sm ${
-            activeTab === 'stock'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          المخزون
-        </button>
-        <button
-          onClick={() => setActiveTab('reports')}
-          className={`px-4 py-2 border-b-2 font-medium text-sm ${
-            activeTab === 'reports'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          التقارير
-        </button>
+      <div className="mb-6 overflow-x-auto border-b">
+        <div className="flex w-max space-x-1">
+          <button
+            onClick={() => setActiveTab('products')}
+            className={`px-4 py-2 border-b-2 font-medium text-sm ${
+              activeTab === 'products'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            المنتجات
+          </button>
+          <button
+            onClick={() => setActiveTab('users')}
+            className={`px-4 py-2 border-b-2 font-medium text-sm ${
+              activeTab === 'users'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            المستخدمون
+          </button>
+          <button
+            onClick={() => setActiveTab('orders')}
+            className={`px-4 py-2 border-b-2 font-medium text-sm ${
+              activeTab === 'orders'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            الطلبات
+            {pendingOrders > 0 && (
+              <span className="mr-2 inline-flex items-center justify-center rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white">
+                {pendingOrders}
+              </span>
+            )}
+          </button>
+          <button
+            onClick={() => setActiveTab('sales')}
+            className={`px-4 py-2 border-b-2 font-medium text-sm ${
+              activeTab === 'sales'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            المبيعات والمرتجعات
+          </button>
+          <button
+            onClick={() => setActiveTab('prescriptions')}
+            className={`px-4 py-2 border-b-2 font-medium text-sm ${
+              activeTab === 'prescriptions'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            الوصفات
+          </button>
+          <button
+            onClick={() => setActiveTab('stock')}
+            className={`px-4 py-2 border-b-2 font-medium text-sm ${
+              activeTab === 'stock'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            المخزون
+          </button>
+          <button
+            onClick={() => setActiveTab('reports')}
+            className={`px-4 py-2 border-b-2 font-medium text-sm ${
+              activeTab === 'reports'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            التقارير
+          </button>
+        </div>
       </div>
       {pendingOrders > 0 && (
         <button

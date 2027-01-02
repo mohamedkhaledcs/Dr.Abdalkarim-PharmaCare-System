@@ -272,16 +272,18 @@ export default function Navbar() {
         </div>
 
         <div className="hidden lg:block pb-4">
-          <div className="flex items-center justify-center gap-2 text-sm font-medium">
-            {categoryList.map((category) => (
-              <Link
-                key={category.key}
-                href={`/categories/${category.key}`}
-                className="whitespace-nowrap rounded-xl px-4 py-2 text-gray-500 hover:text-primary hover:bg-primary/5 transition-colors"
-              >
-                {category.label}
-              </Link>
-            ))}
+          <div className="overflow-x-auto">
+            <div className="mx-auto flex w-max items-center gap-2 text-sm font-medium">
+              {categoryList.map((category) => (
+                <Link
+                  key={category.key}
+                  href={`/categories/${category.key}`}
+                  className="whitespace-nowrap rounded-xl px-4 py-2 text-gray-500 hover:text-primary hover:bg-primary/5 transition-colors"
+                >
+                  {category.label}
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
 
